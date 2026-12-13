@@ -1,0 +1,19 @@
+# Putter: a short blade putter with a white sight line.
+# Club frame: the grip's end at the origin, the shaft running down and out at the lie angle to the
+# head; the head's sole on the ground plane at address, its toe toward +X and its face toward +Y
+# (the target; the game's -Z). The game turns it onto the golfer's hand bone and scales it to the
+# rig's club length (assets/golfer/golfer.json), so only the proportions matter.
+LIE = 72
+LEN = 0.8
+DX = LEN * cos(LIE * pi / 180)
+DZ = -LEN * sin(LIE * pi / 180)
+grip = tube([(0, 0, 0), (DX * 0.27, 0, DZ * 0.27)], r=0.0135)
+grip = rubber(grip)
+shaft = tube([(DX * 0.26, 0, DZ * 0.26), (DX, 0, DZ)], r=0.0062)
+shaft = steel(shaft)
+head = box(0.1, 0.028, 0.026, z0=DZ - 0.002, at=(DX + 0.04, 0, 0)) | bevel(vertical, 0.008, segs=1)
+head = steel_dk(head)
+line = box(0.003, 0.016, 0.002, z0=DZ + 0.024, at=(DX + 0.04, -0.004, 0))
+line = white(line)
+hosel = cyl(0.007, 0.03, segs=6, z0=DZ + 0.02, at=(DX, 0, 0))
+hosel = steel(hosel)

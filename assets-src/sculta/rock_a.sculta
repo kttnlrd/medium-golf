@@ -1,0 +1,13 @@
+# Boulder A: a rounded, faceted lump. Unit size: about 1 m across its widest radius, so the game
+# scales it by the rock's radius. Origin at ground contact; the bottom sits below the ground.
+SH = (0.80, 0.80, 0.80)
+rock = icosphere(1, subdiv=1)
+  | bisect(normal=(0.35, 0.2, 0.9), offset=0.72)
+  | bisect(normal=(-0.6, 0.45, 0.65), offset=0.78)
+  | bisect(normal=(0.8, -0.5, 0.2), offset=0.86)
+  | bisect(normal=(-0.3, -0.9, 0.3), offset=0.84)
+  | bisect(normal=(-0.9, -0.1, -0.2), offset=0.9)
+  | scale(1.05, 0.92, 0.66)
+  | rot(0, 0, 20)
+  | move(0, 0, -0.12)
+rock = stone(rock) | vcolor(low=SH, high=(1, 1, 1), axis=z, multiply=true)

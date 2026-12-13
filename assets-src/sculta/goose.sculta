@@ -1,0 +1,21 @@
+# Goose: a white farm goose, feet at the origin, about 1.45 m to the top of its head when its neck
+# is up. Faces +X. Parts the game moves: neck (pivot at its base: it bends forward to strike and
+# down to graze), leg_l / leg_r (pivots at the hips: the waddle); the rest is "body".
+def ell(rx, ry, rz, x, z) = icosphere(1, subdiv=1) | scale(rx, ry, rz) | move(x, 0, z)
+body = ell(0.5, 0.33, 0.31, 0, 0.62) | add(cone(0.17, 0.02, 0.32, segs=5) | rot(0, -110, 0) | move(-0.45, 0, 0.72))
+body = feather_wh(body)
+wings = [ell(0.36, 0.06, 0.18, -0.06, 0.68) | rot(0, -8, 0) | move(0, s * 0.25, 0) for s in [-1, 1]]
+wings = feather_wh(union(wings) | vcolor(low=(0.82, 0.82, 0.84), high=(1, 1, 1), axis=z, multiply=true))
+_n0 = (0.38, 0, 0.76)
+_neck = cone(0.12, 0.085, 0.66, segs=6, z0=0) | rot(0, 8, 0) | move(0.38, 0, 0.7)
+_head = ell(0.15, 0.1, 0.11, 0.48, 1.38)
+neck = feather_wh(_neck | add(_head)) | pivot((0.38, 0, 0.76))
+bill = cone(0.06, 0.025, 0.2, segs=5) | rot(0, 95, 0) | move(0.6, 0, 1.36)
+bill = beak_o(bill) | pivot((0.38, 0, 0.76))
+knob = icosphere(0.04, subdiv=0, at=(0.6, 0, 1.41))
+knob = beak_o(knob) | pivot((0.38, 0, 0.76))
+eyes = [icosphere(0.022, subdiv=0, at=(0.56, s * 0.085, 1.42)) for s in [-1, 1]]
+eyes = eye(union(eyes)) | pivot((0.38, 0, 0.76))
+def leg(s) = cyl(0.03, 0.42, segs=5, z0=0.0, at=(0, s * 0.11, 0)) | add(extrude2d([(0.2, -0.08), (0.2, 0.08), (-0.03, 0.0)], 0, 0.025) | move(0, s * 0.11, 0))
+leg_l = beak_o(leg(1)) | pivot((0, 0.11, 0.4))
+leg_r = beak_o(leg(-1)) | pivot((0, -0.11, 0.4))

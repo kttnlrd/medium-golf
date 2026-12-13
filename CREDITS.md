@@ -13,8 +13,9 @@ The full licence texts ship with each package in `node_modules/<name>/LICENSE`. 
 licence asks that the copyright notice and licence text go with copies of the software;
 the built `index.html` carries three.js and simplex-noise.
 
-Build and test tools (Vite, vite-plugin-singlefile, TypeScript, Vitest, Playwright) are
-used to make and check the game and are not shipped in it.
+Build and test tools (Vite, vite-plugin-singlefile, TypeScript, Vitest, Playwright, and for
+the models Sculta, glTF Transform and the meshoptimizer encoder) are used to make and check
+the game and are not shipped in it.
 
 ## Sound
 
@@ -52,8 +53,25 @@ Blender 5.2.5 (GPL); neither tool ships in the game, only the assets they export
 keep their CC0 status. The cap and the club are modelled by the build scripts and the game
 code. Each source's hash is in `assets/provenance.yaml`.
 
+## The low-poly models (Sculta)
+
+The models in `assets/models/` (rocks, trees, bush, flagstick and cup, tee markers, barrel,
+trampoline, sprinkler, golf cart, plover, goose, gopher, groundskeeper on his mower, the clubs,
+the ball and the low-poly golfer) are our own work: each is written as a script in
+`assets-src/sculta/` and built by `npm run models` (`docs/sculta-models.md`).
+
+They are built with [Sculta](https://github.com/wrong-nebula/sculta) 0.4.6 (Wrong Nebula,
+GPL-3.0-or-later), a command-line modelling tool, then welded, quantised and compressed with
+[glTF Transform](https://gltf-transform.dev) 4.5.1 (MIT, © 2018 Don McCurdy) and
+[meshoptimizer](https://github.com/zeux/meshoptimizer) 1.1.1 (MIT, © 2016-2026 Arseny
+Kapoulkine). None of these tools is in the repository or the game, only the GLB files they
+write; the GPL covers the tool, not the models made with it. The low-poly golfer is worn by the
+same CMU motion capture skeleton as the realistic golfer above.
+
 ## Fonts, art and textures
 
-No font files: the page uses the system's serif and sans-serif fonts. The terrain, trees,
-flag and sky are generated in code. The bundled files are the sounds above and the golfer
-(`assets/golfer/`); the simple golfer (`render.golferModel: simple`) is built in code.
+No font files: the page uses the system's serif and sans-serif fonts. The terrain and sky are
+generated in code, and so are the trees, rocks, flag and props when the Sculta models are
+switched off (`render.models: procedural`). The bundled files are the sounds above, the golfer
+(`assets/golfer/`) and the models (`assets/models/`); the simple golfer
+(`render.golferModel: simple`) is built in code.

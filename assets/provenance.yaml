@@ -357,3 +357,171 @@
   tool: "written by tools/golfer/retarget_export.py with the GLB: each clip's markers (from the CMU BVH frames), speeds and foot offsets, the club's fitted length"
   date: 2026-12-08
   ships: true
+- path: assets/models/barrel.glb
+  sha256: 9026e6e4333d193c03cf2b772d38da3c05399060c67a1d438cbfb16713e2a925
+  origin: you
+  tool: "authored for this game as assets-src/sculta/barrel.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/bush.glb
+  sha256: 62f14c05cb7947bef0614b14e31572c5ea0a6518ce55bb0f7b23c765ec31d85b
+  origin: you
+  tool: "authored for this game as assets-src/sculta/bush.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/club_driver.glb
+  sha256: d06d83efcea99387b7402368f6b0492889f4f82bba8921c914feb9faac0ccd88
+  origin: you
+  tool: "authored for this game as assets-src/sculta/club_driver.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/club_iron.glb
+  sha256: bc87448542586f167cbcad046ff59dcb6a4a3fd04d89794ad84159b626194d82
+  origin: you
+  tool: "authored for this game as assets-src/sculta/club_iron.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/club_putter.glb
+  sha256: 92a8cebf79595ae4281a64cda0efcfac78ddc0374ed111eeb2401a58b381dee1
+  origin: you
+  tool: "authored for this game as assets-src/sculta/club_putter.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/club_wedge.glb
+  sha256: 4c587a44da4c3e563fadc8e049bbf9985aefa3e0206e5a7da74c5f725697afb2
+  origin: you
+  tool: "authored for this game as assets-src/sculta/club_wedge.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/cup_rim.glb
+  sha256: 3334858d3ff5f121c4d2093ad80f5e7728da256b7e79c20b71d47bf45ddc8661
+  origin: you
+  tool: "authored for this game as assets-src/sculta/cup_rim.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/flagstick.glb
+  sha256: f453a57fcdf1e724de0c6f0f1f1c825536b0dd53810242c4482bfeb43df9d444
+  origin: you
+  tool: "authored for this game as assets-src/sculta/flagstick.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/golf_ball.glb
+  sha256: 0771d1fcc7510316af1060890a9374e59de6802949b2422fdc754172ef9b7848
+  origin: you
+  tool: "authored for this game as assets-src/sculta/golf_ball.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/golf_cart.glb
+  sha256: afd92febeed68d7aaa9e96e9e1202ed4841378590125ebcecb61de2d61df4cf9
+  origin: you
+  tool: "authored for this game as assets-src/sculta/golf_cart.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/golfer.glb
+  sha256: c8bb16aa8f3e065d8258ec2cb2057fa550766f7878d90971f72c4b6e5c8a94cf
+  origin: you
+  tool: "authored for this game as assets-src/sculta/golfer.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/goose.glb
+  sha256: 3ed362d88be45aa377e8bdcfcd2b25402ba516faa45260415bf4237685c8aa9a
+  origin: you
+  tool: "authored for this game as assets-src/sculta/goose.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/gopher.glb
+  sha256: 577e2c6586e6b9f16e38d48fe968f415dad8a6df61a83eb2b3aa33201d23be9b
+  origin: you
+  tool: "authored for this game as assets-src/sculta/gopher.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/keeper_mower.glb
+  sha256: 84cd88c29bf6ec3b628be7c17f30125375f13c7a5daadabd52eb85fcab382714
+  origin: you
+  tool: "authored for this game as assets-src/sculta/keeper_mower.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/plover.glb
+  sha256: 60a1e3396755102df3331239db33e5c9ae8ba99af194594a55f4a4fe5d0bff9e
+  origin: you
+  tool: "authored for this game as assets-src/sculta/plover.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/rock_a.glb
+  sha256: c3e183d030f2bb9edb9f66a3d8b3079bd6d74393328119e366ae20760faa6b51
+  origin: you
+  tool: "authored for this game as assets-src/sculta/rock_a.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/rock_b.glb
+  sha256: 5420cf21d5eb997488cddd94141587a9bc4fbf0f113d300aa625c55645c75ec9
+  origin: you
+  tool: "authored for this game as assets-src/sculta/rock_b.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/rock_c.glb
+  sha256: 8af9e25fb06e612517a37be4a1210b343cdb7d863780a3be90bb234aaf4ca1d2
+  origin: you
+  tool: "authored for this game as assets-src/sculta/rock_c.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/rock_outcrop.glb
+  sha256: d940b7374e26a09055b790ff1524cb0ed87f3e437fadd4cdfc38d7e541c2ea44
+  origin: you
+  tool: "authored for this game as assets-src/sculta/rock_outcrop.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/sprinkler.glb
+  sha256: 2dbbe3b3265fbfce7a847d9222f1caab15a76ab1047f168d9756cf483b5f2445
+  origin: you
+  tool: "authored for this game as assets-src/sculta/sprinkler.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/tee_marker.glb
+  sha256: 89456f203ac4af19a5ed983bcc5b68acac8da9a01b1d91cd327d7d42c5b919d8
+  origin: you
+  tool: "authored for this game as assets-src/sculta/tee_marker.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/trampoline.glb
+  sha256: 30718223eac9e4e0df8b61aaaa0bfaa59b5a603fbfe626f3681e254521d9407a
+  origin: you
+  tool: "authored for this game as assets-src/sculta/trampoline.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/tree_oak.glb
+  sha256: aa15b8774aa3b929831c1ac700a8149336848422c5ee48eac32e0732bcca7b87
+  origin: you
+  tool: "authored for this game as assets-src/sculta/tree_oak.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/tree_pine_a.glb
+  sha256: 7e3992aee9ebcd99170a9d938410aaf098f17c7fb3de10e25b91cd9931a27b75
+  origin: you
+  tool: "authored for this game as assets-src/sculta/tree_pine_a.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/tree_pine_b.glb
+  sha256: 6e2929ed4c2715e6973b8c4a393a03f046d9080f7accd8c12d05a191fa8b5724
+  origin: you
+  tool: "authored for this game as assets-src/sculta/tree_pine_b.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/tree_round_a.glb
+  sha256: 235582e3e598b96ed1bfa20519b58f16078ab5dc78bca589fd48fba9119860e7
+  origin: you
+  tool: "authored for this game as assets-src/sculta/tree_round_a.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/tree_round_b.glb
+  sha256: daa88fee510d7779d66b4635a737041e56d053150f613293e31676de6820db89
+  origin: you
+  tool: "authored for this game as assets-src/sculta/tree_round_b.sculta; built with Sculta 0.4.6 (GPL-3.0-or-later build tool, not shipped) and tools/sculta/build.mjs (weld, quantise, meshopt)"
+  date: 2026-12-14
+  ships: true
+- path: assets/models/manifest.json
+  sha256: acb87c62f7115814dfe8ee0d11d3e3b52dc2c28542f1c9392b945598accd0bda
+  origin: code
+  tool: "written by tools/sculta/build.mjs: each model's triangle count, size and part pivots"
+  date: 2026-12-14
+  ships: true

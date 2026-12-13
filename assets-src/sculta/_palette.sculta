@@ -1,0 +1,65 @@
+# Medium Golf's model palette: put in front of every model script by tools/sculta/build.mjs.
+# One material per colour; the game turns each into vertex colours (src/render/models.ts), so
+# every model shares one draw material. Colours are display sRGB (0..1).
+# Frame: Sculta is Z-up; models face +X, their left is +Y; metres; origin at ground contact.
+# (The GLB comes out Y-up: Sculta (x, y, z) is the game's (x, z, -y).)
+flat()
+
+# foliage (the game may tint leaf_*/pine_* per course style)
+def leaf_a(m) = m | mat("leaf_a", color=(0.42, 0.62, 0.25), roughness=0.9)
+def leaf_b(m) = m | mat("leaf_b", color=(0.33, 0.53, 0.22), roughness=0.9)
+def leaf_c(m) = m | mat("leaf_c", color=(0.27, 0.45, 0.19), roughness=0.9)
+def pine_a(m) = m | mat("pine_a", color=(0.20, 0.40, 0.25), roughness=0.9)
+def pine_b(m) = m | mat("pine_b", color=(0.15, 0.33, 0.21), roughness=0.9)
+def bush_a(m) = m | mat("bush_a", color=(0.30, 0.50, 0.21), roughness=0.9)
+def bark(m) = m | mat("bark", color=(0.42, 0.29, 0.19), roughness=0.95)
+def bark_dk(m) = m | mat("bark_dk", color=(0.30, 0.21, 0.14), roughness=0.95)
+
+# ground and stone
+def stone(m) = m | mat("stone", color=(0.56, 0.55, 0.51), roughness=0.95)
+def stone_lt(m) = m | mat("stone_lt", color=(0.66, 0.64, 0.59), roughness=0.95)
+def stone_dk(m) = m | mat("stone_dk", color=(0.50, 0.49, 0.46), roughness=0.95)
+def moss(m) = m | mat("moss", color=(0.42, 0.52, 0.27), roughness=0.95)
+def dirt(m) = m | mat("dirt", color=(0.48, 0.34, 0.21), roughness=0.95)
+def dirt_dk(m) = m | mat("dirt_dk", color=(0.11, 0.08, 0.05), roughness=0.95)
+def turf(m) = m | mat("turf", color=(0.36, 0.56, 0.24), roughness=0.95)
+
+# paint and plastics
+def white(m) = m | mat("white", color=(0.95, 0.94, 0.90), roughness=0.6)
+def paint(m) = m | mat("paint", color=(0.96, 0.95, 0.92), roughness=0.5)
+def cream(m) = m | mat("cream", color=(0.93, 0.86, 0.66), roughness=0.7)
+def red(m) = m | mat("red", color=(0.82, 0.22, 0.16), roughness=0.6)
+def yellow(m) = m | mat("yellow", color=(0.95, 0.76, 0.12), roughness=0.6)
+def orange(m) = m | mat("orange", color=(0.94, 0.53, 0.12), roughness=0.6)
+def blue(m) = m | mat("blue", color=(0.17, 0.36, 0.70), roughness=0.6)
+def green(m) = m | mat("green", color=(0.18, 0.52, 0.27), roughness=0.6)
+def charcoal(m) = m | mat("charcoal", color=(0.16, 0.16, 0.18), roughness=0.8)
+def rubber(m) = m | mat("rubber", color=(0.10, 0.10, 0.11), roughness=0.9)
+def grey(m) = m | mat("grey", color=(0.45, 0.46, 0.48), roughness=0.7)
+def steel(m) = m | mat("steel", color=(0.74, 0.77, 0.80), roughness=0.4)
+def steel_dk(m) = m | mat("steel_dk", color=(0.46, 0.49, 0.53), roughness=0.4)
+def glass(m) = m | mat("glass", color=(0.20, 0.27, 0.32), roughness=0.3)
+def lamp(m) = m | mat("lamp", color=(1.00, 0.93, 0.62), roughness=0.4)
+
+# creatures
+def feather_br(m) = m | mat("feather_br", color=(0.70, 0.59, 0.43), roughness=0.85)
+def feather_dk(m) = m | mat("feather_dk", color=(0.52, 0.42, 0.30), roughness=0.85)
+def feather_wh(m) = m | mat("feather_wh", color=(0.96, 0.95, 0.91), roughness=0.85)
+def beak_y(m) = m | mat("beak_y", color=(0.95, 0.80, 0.12), roughness=0.6)
+def beak_o(m) = m | mat("beak_o", color=(0.94, 0.52, 0.12), roughness=0.6)
+def leg_red(m) = m | mat("leg_red", color=(0.74, 0.24, 0.20), roughness=0.7)
+def fur(m) = m | mat("fur", color=(0.55, 0.36, 0.20), roughness=0.9)
+def fur_lt(m) = m | mat("fur_lt", color=(0.78, 0.61, 0.44), roughness=0.9)
+def eye(m) = m | mat("eye", color=(0.06, 0.06, 0.06), roughness=0.3)
+
+# people
+def skin(m) = m | mat("skin", color=(0.88, 0.69, 0.53), roughness=0.8)
+def hair(m) = m | mat("hair", color=(0.25, 0.17, 0.11), roughness=0.9)
+def polo(m) = m | mat("polo", color=(0.18, 0.30, 0.52), roughness=0.8)
+def polo_lt(m) = m | mat("polo_lt", color=(0.92, 0.92, 0.88), roughness=0.8)
+def trousers(m) = m | mat("trousers", color=(0.76, 0.68, 0.49), roughness=0.85)
+def cap(m) = m | mat("cap", color=(0.80, 0.21, 0.17), roughness=0.8)
+def shoe(m) = m | mat("shoe", color=(0.94, 0.93, 0.90), roughness=0.6)
+def shoe_dk(m) = m | mat("shoe_dk", color=(0.36, 0.24, 0.16), roughness=0.7)
+def khaki(m) = m | mat("khaki", color=(0.64, 0.56, 0.37), roughness=0.85)
+def hat(m) = m | mat("hat", color=(0.85, 0.77, 0.54), roughness=0.85)

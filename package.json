@@ -16,13 +16,19 @@
     "smoke": "npm run build:single && playwright test --grep @boot",
     "perf": "vitest run -c tests/perf/vitest.config.ts",
     "validate:holes": "vitest run tests/unit/holeValidate.test.ts",
-    "perf:check": "node tests/perf/perf-check.mjs"
+    "perf:check": "node tests/perf/perf-check.mjs",
+    "models": "node tools/sculta/build.mjs",
+    "models:check": "node tools/sculta/build.mjs --check",
+    "models:shots": "node tools/sculta/shots.mjs"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
     "@playwright/test": "1.64.1",
     "@types/node": "26.6.11",
     "@types/three": "0.187.0",
     "lil-gui": "0.21.0",
+    "meshoptimizer": "1.1.1",
     "typescript": "7.0.2",
     "vite": "8.3.4",
     "vite-plugin-singlefile": "2.3.3",

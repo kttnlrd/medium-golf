@@ -1,0 +1,6 @@
+# The cup: a unit-radius hole (the game scales it to the round's cup radius) with a pale liner
+# rim, the inside dark. Origin at the green's surface at the hole's centre.
+rim = pipe(1.14, 0.96, 0.06, segs=24) | move(0, 0, -0.045)
+rim = white(rim)
+hole = cyl(0.97, 0.05, segs=24, z0=-0.06)
+hole = dirt_dk(hole)

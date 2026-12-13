@@ -1,0 +1,8 @@
+# Tee marker: an oversized ball on a short stem, sunk a little in the tee box; 0.24 m tall.
+# Origin at the ground.
+ball = icosphere(0.1, subdiv=1, at=(0, 0, 0.135))
+ball = red(ball)
+stem = cyl(0.028, 0.1, segs=6, z0=-0.03)
+stem = white(stem)
+base = cyl(0.07, 0.025, segs=8, z0=-0.015)
+base = white(base)

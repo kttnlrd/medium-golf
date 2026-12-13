@@ -1,0 +1,10 @@
+# Pine A: four drooping tiers on a short trunk, about 6.5 m tall (the game scales it per tree;
+# its ball collision: trunk 0.25 m x 2.4 m, canopy sphere at 4.2 m, radius 1.7 m).
+SH = (0.70, 0.70, 0.70)
+trunk = cone(0.26, 0.12, 2.6, segs=6, z0=0)
+trunk = bark(trunk)
+# a tier: a wide cone with a slight lip under it, turned so the facets do not line up
+def tier(r, h, z, a) = cone(r, 0.05, h, segs=7, z0=z) | rot(0, 0, a)
+_tiers = [tier(2.05, 2.3, 1.45, 0), tier(1.62, 2.0, 2.65, 26), tier(1.2, 1.8, 3.75, 9), tier(0.78, 1.6, 4.8, 33)]
+crown = union(_tiers)
+crown = pine_a(crown) | vcolor(low=SH, high=(1.0, 1.0, 1.0), axis=z, multiply=true)

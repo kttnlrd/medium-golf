@@ -1,0 +1,23 @@
+# Gopher and its den. Parts: critter (standing up out of the ground, feet at the origin, about
+# 1 m tall: the game raises and sinks it), mound (the den: a dirt cone with a dark hole) and bump
+# (the dirt ridge that runs along over it as it tunnels). Faces +X.
+critter = icosphere(1, subdiv=1) | scale(0.24, 0.22, 0.36) | move(0, 0, 0.36)
+critter = fur(critter | add(icosphere(0.19, subdiv=1, at=(0.04, 0, 0.8))))
+cheeks = icosphere(1, subdiv=1) | scale(0.11, 0.15, 0.09) | move(0.17, 0, 0.75)
+cheeks = fur_lt(cheeks | add(icosphere(1, subdiv=1) | scale(0.17, 0.17, 0.25) | move(0.1, 0, 0.36)))
+nose = icosphere(0.035, subdiv=0, at=(0.27, 0, 0.79))
+nose = eye(nose)
+teeth = box(0.02, 0.07, 0.07, at=(0.24, 0, 0.66))
+teeth = white(teeth)
+eyes = [icosphere(0.03, subdiv=0, at=(0.18, s * 0.09, 0.88)) for s in [-1, 1]]
+eyes = eye(union(eyes))
+ears = [icosphere(0.055, subdiv=0, at=(0, s * 0.13, 0.96)) for s in [-1, 1]]
+ears = fur(union(ears))
+paws = [icosphere(0.05, subdiv=0, at=(0.2, s * 0.1, 0.48)) for s in [-1, 1]]
+paws = fur_lt(union(paws))
+mound = cone(0.6, 0.24, 0.24, segs=9, z0=-0.02) | cut(cyl(0.17, 0.4, segs=9, z0=0.06))
+mound = dirt(mound) | vcolor(low=(0.75, 0.75, 0.75), high=(1.05, 1.05, 1.05), axis=z, multiply=true)
+hole = cyl(0.17, 0.02, segs=9, z0=0.06)
+hole = dirt_dk(hole)
+bump = icosphere(0.4, subdiv=1) | scale(1.2, 1, 0.5) | bisect(normal=(0, 0, -1), offset=0.02)
+bump = dirt(bump) | pivot((0, 0, 0))

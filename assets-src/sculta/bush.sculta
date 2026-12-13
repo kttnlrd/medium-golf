@@ -1,0 +1,5 @@
+# Bush: three faceted clumps, about 0.9 m tall and 1.6 m across. Scenery only.
+SH = (0.62, 0.62, 0.62)
+def clump(r, x, y, z, a) = icosphere(r, subdiv=1) | rot(a, a * 0.8, a * 1.2) | scale(1.1, 1.1, 0.8) | move(x, y, z)
+bush = union([clump(0.6, 0, 0, 0.42, 0), clump(0.45, 0.5, 0.25, 0.3, 30), clump(0.42, -0.45, -0.2, 0.28, 55), clump(0.38, 0.1, -0.5, 0.26, 70)])
+bush = bush_a(bush) | vcolor(low=SH, high=(1.05, 1.05, 1.05), axis=z, multiply=true)

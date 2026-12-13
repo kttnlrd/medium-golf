@@ -1,0 +1,3 @@
+# Golf ball: 42.7 mm across, faceted. Origin at the ground contact.
+ball = icosphere(0.02135, subdiv=2, at=(0, 0, 0.02135))
+ball = white(ball)

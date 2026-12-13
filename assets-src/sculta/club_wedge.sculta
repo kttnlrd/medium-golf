@@ -1,0 +1,19 @@
+# Wedge: a stubby, well-lofted blade with grooves.
+# Club frame: the grip's end at the origin, the shaft running down and out at the lie angle to the
+# head; the head's sole on the ground plane at address, its toe toward +X and its face toward +Y
+# (the target; the game's -Z). The game turns it onto the golfer's hand bone and scales it to the
+# rig's club length (assets/golfer/golfer.json), so only the proportions matter.
+LIE = 64
+LEN = 0.88
+DX = LEN * cos(LIE * pi / 180)
+DZ = -LEN * sin(LIE * pi / 180)
+grip = tube([(0, 0, 0), (DX * 0.27, 0, DZ * 0.27)], r=0.0135)
+grip = rubber(grip)
+shaft = tube([(DX * 0.26, 0, DZ * 0.26), (DX, 0, DZ)], r=0.0062)
+shaft = steel(shaft)
+head = extrude2d([(0, 0), (0.07, 0.0), (0.078, 0.055), (0.035, 0.062), (0.0, 0.035)], -0.008, 0.008) | rot(90, 0, 0) | rot(-28, 0, 0) | move(DX - 0.005, 0.006, DZ - 0.002)
+head = steel_dk(head)
+grooves = [box(0.05, 0.004, 0.003, at=(DX + 0.035, 0.012, DZ + 0.012 + k * 0.012)) | rot(0, 0, 0) for k in range(3)]
+grooves = charcoal(union(grooves))
+hosel = cyl(0.008, 0.05, segs=6, z0=DZ + 0.005, at=(DX, 0, 0))
+hosel = steel_dk(hosel)

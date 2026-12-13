@@ -1,0 +1,10 @@
+# Flagstick: 2.3 m, white with red bands, a ferrule at the foot and a ball on top. Origin at the
+# foot (the bottom of the cup). The game hangs its fluttering cloth from 2.1 m.
+stick = cyl(0.02, 2.3, segs=6, z0=0)
+stick = white(stick)
+bands = [cyl(0.022, 0.2, segs=6, z0=z) for z in [0.35, 0.95, 1.55]]
+bands = red(union(bands))
+top = icosphere(0.035, subdiv=1, at=(0, 0, 2.31))
+top = yellow(top)
+foot = cone(0.028, 0.02, 0.1, segs=6, z0=0)
+foot = steel(foot)

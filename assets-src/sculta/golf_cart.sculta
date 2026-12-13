@@ -1,0 +1,29 @@
+# Golf car (the car-road hazard): a four-seat cart filling the hazard's footprint, 4.2 m long,
+# 1.9 m wide, its canopy roof 1.45 m up (the ball lands on it). The body colour ("paint") is set
+# per cart by the game. Faces +X.
+L = 4.2
+W = 1.9
+H = 1.45
+POSTS = [(L * 0.36 - 0.25, -W * 0.42), (L * 0.36 - 0.25, W * 0.42), (-L * 0.45, -W * 0.42), (-L * 0.45, W * 0.42)]
+WHEELS = [(L * 0.32, -W * 0.46), (L * 0.32, W * 0.46), (-L * 0.32, -W * 0.46), (-L * 0.32, W * 0.46)]
+_tub = box(L * 0.98, W * 0.94, 0.5, z0=0.28) | bevel(vertical, 0.25, segs=2)
+body = _tub | add(box(0.7, W * 0.9, 0.42, z0=0.66, at=(L * 0.36, 0, 0)) | bevel(vertical, 0.18, segs=2))
+body = paint(body)
+seats = [box(0.55, W * 0.82, 0.14, z0=0.78, at=(x, 0, 0)) | add(box(0.12, W * 0.82, 0.48, z0=0.86, at=(x - 0.3, 0, 0))) for x in [0.6, -0.75]]
+seats = cream(union(seats))
+bumper = box(0.12, W * 0.9, 0.16, z0=0.26, at=(L / 2, 0, 0)) | add(box(0.12, W * 0.9, 0.16, z0=0.26, at=(-L / 2, 0, 0)))
+bumper = charcoal(bumper)
+posts = [cyl(0.035, H - 0.75, segs=5, z0=0.72, at=(x, y, 0)) for (x, y) in POSTS]
+posts = charcoal(union(posts))
+roof = box(L * 0.92, W * 1.0, 0.08, z0=H - 0.08) | bevel(vertical, 0.12, segs=1) | move(-0.08, 0, 0)
+roof = green(roof)
+screen = box(0.04, W * 0.8, 0.5, z0=0) | rot(0, -14, 0) | move(L * 0.36 - 0.2, 0, 0.9)
+screen = glass(screen)
+wheels = [cyl(0.28, 0.2, segs=8, axis=y, at=(px, py, 0.28)) for (px, py) in WHEELS]
+wheels = rubber(union(wheels))
+hubs = [cyl(0.12, 0.22, segs=6, axis=y, at=(px, py, 0.28)) for (px, py) in WHEELS]
+hubs = steel(union(hubs))
+bag = cyl(0.14, 0.75, segs=6, z0=0) | rot(0, -12, 0) | move(-L * 0.43, W * 0.22, 0.62)
+bag = red(bag)
+lights = [box(0.05, 0.16, 0.08, at=(L * 0.495, y, 0.62)) for y in [-W * 0.32, W * 0.32]]
+lights = lamp(union(lights))

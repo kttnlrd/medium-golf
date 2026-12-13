@@ -1,0 +1,8 @@
+# Pine B: a taller, narrower spruce, five tiers, about 7 m tall (collision as pine A).
+SH = (0.68, 0.68, 0.68)
+trunk = cone(0.24, 0.1, 2.4, segs=6, z0=0)
+trunk = bark_dk(trunk)
+def tier(r, h, z, a) = cone(r, 0.05, h, segs=6, z0=z) | rot(0, 0, a)
+_tiers = [tier(1.75, 1.9, 1.3, 0), tier(1.45, 1.8, 2.25, 30), tier(1.15, 1.7, 3.2, 12), tier(0.85, 1.6, 4.15, 40), tier(0.52, 1.5, 5.1, 22)]
+crown = union(_tiers)
+crown = pine_b(crown) | vcolor(low=SH, high=(1.0, 1.0, 1.0), axis=z, multiply=true)

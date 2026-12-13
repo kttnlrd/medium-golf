@@ -1,0 +1,14 @@
+# Explosive barrel: 0.42 m radius, 0.95 m tall (the hazard's default size; the game scales it to
+# the hole's). Red drum, dark hoops, a yellow lid with a black hazard band.
+R = 0.42
+H = 0.95
+body = cyl(R, H, segs=10, z0=0) | rot(0, 0, 18)
+body = red(body)
+hoops = [pipe(R + 0.025, R - 0.02, 0.06, segs=10) | rot(0, 0, 18) | move(0, 0, H * f) for f in [0.06, 0.36, 0.64, 0.94]]
+hoops = charcoal(union(hoops))
+lid = cyl(R * 0.9, 0.03, segs=10, z0=H - 0.005) | rot(0, 0, 18)
+lid = yellow(lid)
+band = box(R * 1.5, 0.11, 0.012, z0=H + 0.022)
+band = charcoal(band)
+cap = cyl(0.06, 0.05, segs=6, z0=H + 0.02, at=(0.2, 0.12, 0))
+cap = charcoal(cap)

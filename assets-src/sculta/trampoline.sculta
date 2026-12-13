@@ -1,0 +1,14 @@
+# Trampoline: 1.4 m radius, its mat 0.3 m up (the hazard's default size). Parts: the frame (an
+# orange padded rim on six legs) and the mat (its own part, pivot at its centre: the game dips it).
+R = 1.4
+H = 0.3
+rim = torus(R, 0.09, segs=16, rings=5, at=(0, 0, H))
+rim = orange(rim)
+legs = [cyl(0.045, H + 0.02, segs=5, z0=0, at=(R * cos(i * pi / 3), R * sin(i * pi / 3), 0)) for i in range(6)]
+legs = charcoal(union(legs))
+skirt = pipe(R + 0.02, R - 0.05, 0.08, segs=16) | move(0, 0, H - 0.1)
+skirt = blue(skirt)
+mat_ = cyl(R * 0.93, 0.04, segs=16, z0=H - 0.03)
+mat_ = blue(mat_) | pivot((0, 0, H))
+spot = cyl(0.35, 0.012, segs=12, z0=H + 0.009)
+spot = white(spot) | pivot((0, 0, H))

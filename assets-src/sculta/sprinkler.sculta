@@ -1,0 +1,12 @@
+# Sprinkler: a grey pop-up body in the turf and a turning head (part "head", pivot at the body's
+# axis: the game turns it) with a brass nozzle angled up toward +X.
+base = cone(0.2, 0.15, 0.13, segs=8, z0=0)
+base = grey(base)
+ring = pipe(0.205, 0.17, 0.03, segs=8) | move(0, 0, 0.01)
+ring = charcoal(ring)
+head = cyl(0.055, 0.26, segs=6, z0=0.11) | add(cyl(0.075, 0.06, segs=6, z0=0.34))
+  | add(cone(0.04, 0.028, 0.24, segs=6, z0=0) | rot(0, 62, 0) | move(0.04, 0, 0.36))
+  | add(box(0.03, 0.09, 0.07, at=(0.26, 0, 0.48)))
+head = steel(head) | pivot((0, 0, 0))
+cap = cyl(0.08, 0.03, segs=6, z0=0.4)
+cap = yellow(cap) | pivot((0, 0, 0))
