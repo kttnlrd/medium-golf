@@ -1,0 +1,23 @@
+Medium Golf M0 fun test: bot flag sweep
+=======================================
+Bot: tests/sim/mediumBot.ts, policy "caddie" (reads the shot preview run to rest for club,
+shape and power; robust to +-6 % power and +-1.5 degrees of aim), COMPETENT swing noise
+(power 6 %, putt 10 %, tap 0.13, aim 1.5 deg), putts firm (1.15 x the pin mark).
+Seeds 1..20 per flag; the bot goes for one flag each run (it plays the green it lands on).
+"made" = sunk that flag at or under its target (prize won); "else" = the hole ended at
+another flag. Medium difficulty: 0.16 m cup, 1 m gimme.
+
+hole flag  target  made          sunk  else  mean strokes
+h1   home  3       18/20 (90%)   20    0     2.90
+h1   blue  2        7/20 (35%)   18    2     3.65
+h1   gold  2        2/20 (10%)   20    0     4.15
+h2   home  4       16/20 (80%)   20    0     3.85
+h2   gold  2        3/20 (15%)   12    8     5.30
+h2   blue  3        7/20 (35%)   12    8     5.70
+h3   home  2       18/20 (90%)   20    0     2.10
+h3   blue  2       11/20 (55%)   18    2     2.80
+h3   gold  3        3/20 (15%)    9   11     3.55
+
+Home parred 52/60 (87 %). CI check (tests/unit/medium.test.ts): seeds 1..6, Home made
+>= 4/6 on each hole; the same seed gives the same end state.
+Tier aims (design 2.6): Home ~85 %+, Blue ~50 %, Gold ~15-25 %.

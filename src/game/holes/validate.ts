@@ -11,7 +11,7 @@ import { CONFIG } from '../../config';
 import { buildCourse } from '../course';
 import { ellipseDist, polylineDist } from '../math';
 import { createGreenField } from '../sillyGreens';
-import { ENTITY_TYPES, GREEN_MODIFIERS, HOLE_STYLES, type Course, type Ellipse, type Hole, type XZ } from '../types';
+import { ENTITY_TYPES, FLAG_TIERS, GREEN_MODIFIERS, HOLE_STYLES, PRIZE_KINDS, type Course, type Ellipse, type Hole, type HoleFlag, type XZ } from '../types';
 
 /** The rules, by id (an issue names the one it broke). */
 export type HoleRule =
@@ -27,6 +27,7 @@ export type HoleRule =
   | 'slopes'
   | 'corridor'
   | 'entities'
+  | 'flags'
   | 'course';
 
 /** One broken rule: which, what is wrong in words, the field (a JSON path) and where on the hole. */
@@ -83,10 +84,46 @@ export function schemaIssues(data: unknown): HoleIssue[] {
   if (!isObj(data)) return [{ rule: 'schema', path: '$', message: 'a hole file must hold one JSON object' }];
   const h = data,
     $ = '$';
-  known(h, $, ['$schema', 'number', 'par', 'notes', 'seed', 'tee', 'teeBox', 'pin', 'green', 'greenSlope', 'fairway', 'bunkers', 'water', 'bounds', 'elevation', 'rocks', 'forest', 'style', 'greenModifier', 'entities', 'params']);
+  known(h, $, ['$schema', 'number', 'par', 'notes', 'seed', 'tee', 'teeBox', 'pin', 'green', 'greenSlope', 'fairway', 'bunkers', 'water', 'bounds', 'elevation', 'rocks', 'forest', 'style', 'greenModifier', 'entities', 'params', 'flags']);
   num(h, 'number', $, { int: true, min: 1 });
   num(h, 'par', $, { int: true });
-  if (typeof h.par === 'number' && ![3, 4, 5].includes(h.par)) bad('$.par', 'must be 3, 4 or 5');
+  // Medium Golf's holes (with flags) may be a par 2 (design 3.1)
+  if (typeof h.par === 'number' && ![...(h.flags !== undefined ? [2] : []), 3, 4, 5].includes(h.par)) bad('$.par', h.flags !== undefined ? 'must be 2, 3, 4 or 5' : 'must be 3, 4 or 5');
+  // Medium Golf: the flags (design 2.1), Home first: its pin the hole's, its target the par
+  if (h.flags !== undefined) {
+    if (!Array.isArray(h.flags) || h.flags.length < 1) bad('$.flags', 'must be a list of at least one flag, Home first');
+    else {
+      const ids = new Set<unknown>();
+      h.flags.forEach((f, i) => {
+        const path = `$.flags[${i}]`;
+        if (!isObj(f)) return void bad(path, 'must be an object { id, tier, pin, green?, target, prize }');
+        known(f, path, ['id', 'tier', 'pin', 'green', 'target', 'prize']);
+        if (typeof f.id !== 'string' || !f.id) bad(`${path}.id`, 'must be text');
+        else if (ids.has(f.id)) bad(`${path}.id`, `"${f.id}" is used by another flag on this hole`);
+        ids.add(f.id);
+        if (!(FLAG_TIERS as readonly unknown[]).includes(f.tier)) bad(`${path}.tier`, `must be one of ${FLAG_TIERS.join(', ')}`);
+        if ((i === 0) !== (f.tier === 'home')) bad(`${path}.tier`, i === 0 ? 'the first flag must be the Home flag' : 'only the first flag is the Home flag');
+        point(f.pin, `${path}.pin`);
+        if (f.tier === 'home') {
+          if (f.green !== undefined) bad(`${path}.green`, 'the Home flag uses the hole\'s green');
+          const pin = f.pin as Obj | undefined,
+            hp = h.pin as Obj | undefined;
+          if (isObj(pin) && isObj(hp) && (pin.x !== hp.x || pin.z !== hp.z)) bad(`${path}.pin`, 'the Home flag stands at the hole\'s pin');
+          if (f.target !== h.par) bad(`${path}.target`, 'the Home flag\'s target is the par');
+        } else if (f.green === undefined) bad(`${path}.green`, 'a bonus flag needs its own green pad');
+        else ellipse(f.green, `${path}.green`);
+        num(f, 'target', path, { int: true, min: 1 });
+        if (!isObj(f.prize)) bad(`${path}.prize`, 'must be an object { kind, amount?, label }');
+        else {
+          const z = f.prize;
+          known(z, `${path}.prize`, ['kind', 'amount', 'label']);
+          if (!(PRIZE_KINDS as readonly unknown[]).includes(z.kind)) bad(`${path}.prize.kind`, `must be one of ${PRIZE_KINDS.join(', ')}`);
+          num(z, 'amount', `${path}.prize`, { int: true, min: 1, optional: true });
+          if (typeof z.label !== 'string' || !z.label) bad(`${path}.prize.label`, 'must be text');
+        }
+      });
+    }
+  }
   num(h, 'seed', $, { int: true });
   if (h.notes !== undefined && typeof h.notes !== 'string') bad('$.notes', 'must be text');
   point(h.tee, '$.tee');
@@ -238,6 +275,13 @@ export function holeLength(hole: Hole): number {
   return len;
 }
 
+/** Medium Golf: the lengths each par may have (config medium.par, design 3.1); null for a par
+ * it does not have. */
+export function mediumParRange(par: number): [number, number] | null {
+  const r = (CONFIG.medium.par as Record<string, number[]>)[String(par)];
+  return r ? [r[0], r[1]] : null;
+}
+
 /** The par a length calls for: 3 up to validate.par3MaxM, 4 up to validate.par4MaxM, else 5. */
 export function parForLength(metres: number): 3 | 4 | 5 {
   return metres <= V.par3MaxM ? 3 : metres <= V.par4MaxM ? 4 : 5;
@@ -307,11 +351,13 @@ const PLAYABLE = new Set(['tee', 'fairway', 'rough', 'bunker', 'green']);
  * only if it lands in bounds on dry ground (it may fly over water or sand). Trees are not
  * modelled: the ball can be played over or round them.
  */
-export function shotsToGreen(hole: Hole, course: Course = buildCourse(hole), limit = hole.par + 2): number | null {
-  const carries = CONFIG.clubs.map(c => c.carry).filter(c => c > 0),
+export function shotsToGreen(hole: Hole, course: Course = buildCourse(hole), limit = hole.par + 2, goal?: { pin: XZ; green: Ellipse }): number | null {
+  // Medium Golf's holes are played with the stubby bag (config medium.clubs), every flag its own goal
+  const carries = (hole.flags ? CONFIG.medium.clubs : CONFIG.clubs).map(c => c.carry).filter(c => c > 0),
     distances = [...new Set(carries.flatMap(c => V.carryFractions.map(f => c * f)))],
     fan = V.searchFanDeg * (Math.PI / 180),
-    pin = hole.pin,
+    pin = goal?.pin ?? hole.pin,
+    reached = (q: XZ): boolean => !goal || ellipseDist(goal.green, q.x, q.z) < 1,
     toPin = (p: XZ) => Math.hypot(pin.x - p.x, pin.z - p.z);
   // the ground's height on a coarse grid (the rise to a landing need not be exact), cached
   const heights = new Map<number, number>(),
@@ -346,7 +392,7 @@ export function shotsToGreen(hole: Hole, course: Course = buildCourse(hole), lim
           if (looked.has(key)) continue;
           looked.add(key);
           const s = course.surfaceAt(q.x, q.z);
-          if (s === 'green') return shot;
+          if (s === 'green' && reached(q)) return shot;
           if (!PLAYABLE.has(s)) continue;
           next.set(key, q);
         }
@@ -410,10 +456,14 @@ export function validateHole(hole: Hole, course: Course = buildCourse(hole)): Ho
     else if (polylineDist(centre, t.x, t.z) < Math.max(t.canopy.radius, V.treeCentreClear)) add('trees-clear', `a tree stands on the fairway's centre line`, '$.forest', at);
   }
 
-  // par against length
+  // par against length (Medium Golf's own table for a hole with flags)
   const len = holeLength(hole),
-    want = parForLength(len);
-  if (hole.par !== want)
+    want = parForLength(len),
+    medium = hole.flags ? mediumParRange(hole.par) : null;
+  if (hole.flags) {
+    if (!medium || len < medium[0] - 0.5 || len > medium[1] + 0.5)
+      add('par-length', `par ${hole.par} at ${len.toFixed(0)} m: Medium Golf's par ${hole.par} is ${medium ? `${medium[0]} to ${medium[1]} m` : `not a par it has`}`, '$.par');
+  } else if (hole.par !== want)
     add('par-length', `par ${hole.par} at ${len.toFixed(0)} m: par 3 is up to ${V.par3MaxM} m, par 4 up to ${V.par4MaxM} m, par 5 beyond (this length is a par ${want})`, '$.par');
 
   // rocks: none on the tee box or the green, in a pond or a bunker, or on the play line
@@ -450,11 +500,13 @@ export function validateHole(hole: Hole, course: Course = buildCourse(hole)): Ho
       }
     if (worst > V.greenSlopeMax) add('slopes', `the green slopes ${(worst * 100).toFixed(1)} % at its steepest (at most ${(V.greenSlopeMax * 100).toFixed(1)} %)`, '$.green', where);
   }
+  // (Medium Golf's terraces have walls: its own, steeper limit, medium.fairwaySlopeMax)
+  const fairwayMax = hole.flags ? CONFIG.medium.fairwaySlopeMax : V.fairwaySlopeMax;
   for (const p of sampleLine(hole.fairway.points, 10)) {
     const k = slope(p.x, p.z, 3);
     // (a pond's bank, a bunker's dip and the green's apron are their own business)
-    if (k > V.fairwaySlopeMax && course.surfaceAt(p.x, p.z) === 'fairway' && ellipseDist(green, p.x, p.z) > 1.8 && !(hole.water && ellipseDist(hole.water, p.x, p.z) < 2.6) && !hole.bunkers.some(b => ellipseDist(b, p.x, p.z) < 1.6)) {
-      add('slopes', `the fairway slopes ${(k * 100).toFixed(0)} % on its centre line (at most ${(V.fairwaySlopeMax * 100).toFixed(0)} %)`, '$.fairway.points', p);
+    if (k > fairwayMax && course.surfaceAt(p.x, p.z) === 'fairway' && ellipseDist(green, p.x, p.z) > 1.8 && !(hole.water && ellipseDist(hole.water, p.x, p.z) < 2.6) && !hole.bunkers.some(b => ellipseDist(b, p.x, p.z) < 1.6)) {
+      add('slopes', `the fairway slopes ${(k * 100).toFixed(0)} % on its centre line (at most ${(fairwayMax * 100).toFixed(0)} %)`, '$.fairway.points', p);
       break;
     }
   }
@@ -473,9 +525,55 @@ export function validateHole(hole: Hole, course: Course = buildCourse(hole)): Ho
     }
 
   // playable: the green reached from the tee within par + 2 shots, never resting in water or OB
-  if (shotsToGreen(hole, course) === null) add('completable', `the green cannot be reached in ${hole.par + 2} shots from the tee without landing in water or out of bounds`, '$', pin);
+  if (shotsToGreen(hole, course, hole.par + 2, hole.flags ? { pin, green } : undefined) === null)
+    add('completable', `the green cannot be reached in ${hole.par + 2} shots from the tee without landing in water or out of bounds`, '$', pin);
 
+  if (hole.flags) out.push(...flagIssues(hole, course));
   out.push(...entityIssues(hole, course));
+  return out;
+}
+
+/** Medium Golf's flags (design 2.1, 2.6): each bonus pin on its own pad (at least
+ * medium.padMinAcross across, the cup medium.cupPadEdge m in from its edge, on putting surface,
+ * level enough), pads clear of the main green and each other, every cup at least
+ * medium.flagMinApart m from every other, no tree or rock on a pad, and each flag reachable from
+ * the tee within its target + 2 shots (as `completable`, its pad the goal). */
+export function flagIssues(hole: Hole, course: Course = buildCourse(hole)): HoleIssue[] {
+  const out: HoleIssue[] = [],
+    M = CONFIG.medium,
+    flags = hole.flags ?? [],
+    add = (message: string, path: string, at?: XZ) => out.push({ rule: 'flags', message, path, at }),
+    greenOf = (f: HoleFlag): Ellipse => f.green ?? hole.green;
+  flags.forEach((f, i) => {
+    const path = `$.flags[${i}]`;
+    flags.forEach((g, j) => {
+      if (j <= i) return;
+      const d = Math.hypot(f.pin.x - g.pin.x, f.pin.z - g.pin.z);
+      if (d < M.flagMinApart) add(`the ${f.id} and ${g.id} cups are ${d.toFixed(1)} m apart (at least ${M.flagMinApart} m)`, `${path}.pin`, f.pin);
+      if (overlapShare(greenOf(f), greenOf(g)) > 0) add(`the ${f.id} and ${g.id} greens overlap`, `${path}.green`, f.pin);
+    });
+    if (f.tier === 'home' || !f.green) return;
+    const e = f.green;
+    if (2 * Math.min(e.rx, e.rz) < M.padMinAcross) add(`the ${f.id} pad is under ${M.padMinAcross} m across`, `${path}.green`, e);
+    const ed = ellipseDist(e, f.pin.x, f.pin.z);
+    if (ed >= 1 || (1 - ed) * Math.min(e.rx, e.rz) < M.cupPadEdge * 0.999) add(`the ${f.id} cup is within ${M.cupPadEdge} m of its pad's edge (or off it)`, `${path}.pin`, f.pin);
+    else if (course.surfaceAt(f.pin.x, f.pin.z) !== 'green') add(`the ${f.id} cup is not on putting surface`, `${path}.pin`, f.pin);
+    for (const t of course.trees) if (ellipseDist(e, t.x, t.z) < 1) add(`a tree stands on the ${f.id} pad`, `${path}.green`, { x: t.x, z: t.z });
+    for (const r of course.rocks ?? []) if (ellipseDist(e, r.x, r.z) < 1 + (r.r + 0.5) / Math.min(e.rx, e.rz)) add(`a rock stands on the ${f.id} pad`, `${path}.green`, { x: r.x, z: r.z });
+    {
+      let worst = 0;
+      for (let a = 0; a < 8; a++)
+        for (const k of [0, 0.5]) {
+          const x = e.x + Math.cos(a) * e.rx * k,
+            z = e.z + Math.sin(a) * e.rz * k,
+            h = 0.3,
+            s = Math.hypot(course.heightAt(x + h, z) - course.heightAt(x - h, z), course.heightAt(x, z + h) - course.heightAt(x, z - h)) / (2 * h);
+          if (course.surfaceAt(x, z) === 'green') worst = Math.max(worst, s);
+        }
+      if (worst > V.greenSlopeMax) add(`the ${f.id} pad slopes ${(worst * 100).toFixed(1)} % (at most ${(V.greenSlopeMax * 100).toFixed(1)} %)`, `${path}.green`, e);
+    }
+    if (shotsToGreen(hole, course, f.target + 2, { pin: f.pin, green: e }) === null) add(`the ${f.id} pad cannot be reached in ${f.target + 2} shots from the tee`, path, f.pin);
+  });
   return out;
 }
 
@@ -500,6 +598,9 @@ export function entityIssues(hole: Hole, course?: Course): HoleIssue[] {
     if (!inBounds(hole, e.x, e.z)) add(`${e.type} ${e.id} is out of bounds`);
     if (Math.abs(e.x - teeBox.x) <= teeBox.w / 2 && Math.abs(e.z - teeBox.z) <= teeBox.d / 2) add(`${e.type} ${e.id} is on the tee box`);
     if (Math.hypot(e.x - pin.x, e.z - pin.z) < V.entityPinClear) add(`${e.type} ${e.id} is within ${V.entityPinClear} m of the pin`);
+    // Medium Golf: no hazard within medium.hazardCupClear m of a bonus flag's cup either
+    for (const f of hole.flags ?? [])
+      if (f.tier !== 'home' && e.type !== 'gust_zone' && Math.hypot(e.x - f.pin.x, e.z - f.pin.z) < CONFIG.medium.hazardCupClear) add(`${e.type} ${e.id} is within ${CONFIG.medium.hazardCupClear} m of the ${f.id} cup`);
     if (field?.timed && e.type !== 'gust_zone' && e.type !== 'car_road' && field.mask(e.x, e.z) > 0) add(`${e.type} ${e.id} stands on the ${hole.greenModifier} green (it moves)`);
     const line = e.params?.path;
     if (Array.isArray(line)) {

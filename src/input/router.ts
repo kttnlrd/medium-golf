@@ -23,6 +23,9 @@ export interface ActionTarget {
   toBall?(): void;
   /** Arcade: I (pad RT): the bag (inventory) opens or closes. */
   inventory?(): void;
+  /** Medium Golf: F (pad LT): the next shot shape; G (pad RS): the next flag aimed at. */
+  shotShape?(): void;
+  targetFlag?(): void;
   /** Arcade's menus (the draft, the shop, the run's end): an action while one is open; true
    * when the menu takes it (once: a fresh press, not a held key's repeat). */
   menu?(action: Action, once: boolean): boolean;
@@ -113,6 +116,12 @@ export function createRouter(act: ActionTarget): Router {
           return false;
         case `inventory`:
           if (once) act.inventory?.();
+          return false;
+        case `shotShape`:
+          if (once) act.shotShape?.();
+          return false;
+        case `targetFlag`:
+          if (once) act.targetFlag?.();
           return false;
         default:
           return false; // aim is read each frame

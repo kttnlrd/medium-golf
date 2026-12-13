@@ -37,6 +37,23 @@ export function snapshot(s: Session): Record<string, unknown> {
     ...(s.hazards ? { ...s.hazards.snapshot(), ...s.enemySnapshot() } : {}),
     // Arcade (the walk branch): the golfer, the free walk, the pace, the bag; the split balls
     ...(s.rules.difficulty === `arcade` ? walkSnapshot(s, r) : {}),
+    // Medium Golf: the flags, the one aimed at, the shot's shape, grit, coins, prizes, the
+    // last flag sunk
+    ...(s.medium
+      ? {
+          medium: {
+            grit: s.medium.grit,
+            coins: s.medium.coins,
+            prizes: s.medium.prizes.map(p => ({ ...p })),
+            results: s.medium.results.map(x => (x ? { flag: x.flagId, strokes: x.strokes, target: x.target, won: x.won, prize: x.prize?.label ?? null, grit: x.gritDelta } : null)),
+            target: s.targetFlag.id,
+            shape: s.shape,
+            clubKey: s.clubKey,
+            flags: s.flags.map(f => ({ id: f.id, tier: f.tier, target: f.target, prize: f.prize.label, x: r(f.pin.x), z: r(f.pin.z) })),
+            lastFlag: s.lastFlag ? { flag: s.lastFlag.flagId, strokes: s.lastFlag.strokes, won: s.lastFlag.won, prize: s.lastFlag.prize?.label ?? null } : null,
+          },
+        }
+      : {}),
   };
 }
 

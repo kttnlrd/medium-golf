@@ -13,6 +13,7 @@ import { createArcadeHost } from './app/arcadeHost';
 import { createSound } from './audio/sound';
 import { CONFIG } from './config';
 import { HOLES } from './game/holes';
+import { MEDIUM_HOLES } from './game/holes/medium';
 import { dailySeed } from './game/arcade/runCourse';
 import { runHoles } from './game/arcade/run';
 import { arcadeTestCourse } from './game/holes/arcadeTest';
@@ -30,6 +31,7 @@ import { createEntityView } from './view/entities';
 import { createRoamView } from './view/roam';
 import { createRoamUi } from './ui/roam';
 import { createEnemyView } from './view/enemies';
+import { bindMediumHud } from './view/medium';
 
 // ---- The game ---------------------------------------------------------------------------
 // Seeded (?seed= or ?manual=1): every random draw comes from the seed, a stream per use;
@@ -43,19 +45,23 @@ const streams = seeded ? seededStreams(seedFrom(1)) : null,
 // swaps their silly green. ?day=YYYY-MM-DD: the daily run's day (checks).
 const dayParam = params.get(`day`),
   today = () => (dayParam && !Number.isNaN(Date.parse(dayParam)) ? new Date(`${dayParam}T12:00:00Z`) : new Date());
+// ?mode=medium: Medium Golf's fun test on the title (its first hole built behind it); &flag=
+// <id> aims each hole at that flag from the tee (checks and screenshots).
 const arcadeMode = params.get(`mode`) === `arcade`,
+  difficulty = arcadeMode ? (`arcade` as const) : params.get(`mode`) === `medium` ? (`medium` as const) : storedDifficulty(),
   testCourse = arcadeMode ? arcadeTestCourse(params.get(`hole`), params.get(`green`)) : null,
   gen = arcadeMode && !testCourse ? params.get(`gen`) : null,
   genSeed = gen === null ? null : gen === `daily` ? dailySeed(today()) : Number(gen) >>> 0,
-  holes = testCourse ? testCourse.holes : genSeed === null ? HOLES : runHoles({ seed: genSeed }),
+  holes = testCourse ? testCourse.holes : genSeed !== null ? runHoles({ seed: genSeed }) : difficulty === `medium` ? MEDIUM_HOLES : HOLES,
   firstHole = testCourse ? testCourse.first : Math.min(holes.length, Math.max(1, Math.round(Number(params.get(`hole`)) || 1))) - 1;
 const session = new Session({
-  difficulty: arcadeMode ? `arcade` : storedDifficulty(),
+  difficulty,
   holes,
   /** ?hole=<n> (checks and screenshots): the round starts at hole n. */
   firstHole,
   /** ?putt=<metres>: each hole starts on the green that far from the pin, short and left. */
   testPutt: Number(params.get(`putt`)) || 0,
+  testFlag: params.get(`flag`) ?? undefined,
   random: streams && windRng ? { wind: () => windRng, ball: streams(`ball`), entities: () => entityRng! } : clockRandom,
   // an illegal flow transition stops the dev server; the built game reports it and goes on
   strict: import.meta.env.DEV,
@@ -68,6 +74,8 @@ const stage = createStage(),
   sound = createSound({ seed: streams ? Math.floor(streams(`sound`)() * 2 ** 32) : undefined }),
   soundStep = bindSounds(session, sound),
   hudView = bindHud(hud, session),
+  // Medium Golf: the caddie card, the shape button, the prize toast
+  mediumHud = bindMediumHud(session),
   // Arcade: the run's views and save; its seed from ?seed= (or the hook's), else a new one
   arcade = createArcadeHost(session, hud, {
     seed: genSeed !== null && gen !== `daily` ? genSeed : seeded ? seedFrom(1) : 1 + Math.floor(Math.random() * CONFIG[`arcade.run`].seedMax),
@@ -100,6 +108,7 @@ const loop = createLoop({
     roamUi.update();
     enemies.update(dt);
     hudView.update();
+    mediumHud.update();
     arcade.update();
     world.update(session.time, session.wind, stage.camera);
     soundStep();

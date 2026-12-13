@@ -35,7 +35,9 @@ function validateHoles(): Plugin {
       const { module: v } = await runnerImport<typeof import('./src/game/holes/validate')>(resolve(import.meta.dirname, 'src/game/holes/validate.ts'));
       const dir = resolve(import.meta.dirname, 'data/holes'),
         lines: string[] = [];
-      for (const f of readdirSync(dir).filter(n => n.endsWith('.json'))) {
+      // Medium Golf's fun-test holes (data/holes/medium/) are checked too
+      const files = [...readdirSync(dir).filter(n => n.endsWith('.json')), ...readdirSync(resolve(dir, 'medium')).filter(n => n.endsWith('.json')).map(n => `medium/${n}`)];
+      for (const f of files) {
         const file = resolve(dir, f);
         this.addWatchFile(file);
         try {

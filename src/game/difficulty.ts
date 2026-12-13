@@ -8,11 +8,16 @@ import { CONFIG } from '../config';
 import type { SurfaceOverrides } from './ball';
 import type { LieOverrides } from './clubs';
 
-/** `arcade`: the roguelite run (design/arcade-contracts.md), chosen on the title card beside
+/** `medium`: Medium Golf's fun test (below). `arcade`: the roguelite run (design/arcade-contracts.md), chosen on the title card beside
  * Casual and Real; Casual's putting aids (`difficulty.arcade`), plus the hole's hazards and
  * its silly green. */
-export type Difficulty = 'casual' | 'real' | 'arcade';
-export const DIFFICULTIES: readonly Difficulty[] = ['casual', 'real', 'arcade'];
+export type Difficulty = 'casual' | 'real' | 'arcade' | 'medium';
+export const DIFFICULTIES: readonly Difficulty[] = ['casual', 'real', 'arcade', 'medium'];
+
+/** Medium Golf's fun test (design/medium-golf-design.md, M0): its own three hilly holes, each
+ * with several flags, the stubby club table with punch and flop, and grit by flag. The title
+ * card's default for a first visit (difficulty.firstVisit). */
+export const isMedium = (d: Difficulty): boolean => d === 'medium';
 
 const D = CONFIG.difficulty;
 
@@ -45,7 +50,7 @@ export function playRules(difficulty: Difficulty): PlayRules {
     scaledPutt: p.scaledPutt,
     puttPowerRate: p.puttPowerRate,
     puttAccuracy: p.puttAccuracy,
-    gimmeRadius: p.gimme ? CONFIG.putting.gimmeRadius : 0,
+    gimmeRadius: typeof p.gimme === `number` ? p.gimme : p.gimme ? CONFIG.putting.gimmeRadius : 0,
     lies: p.lies as LieOverrides,
     surfaces: p.surfaces as SurfaceOverrides,
   };

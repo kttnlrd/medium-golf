@@ -6,9 +6,11 @@
 import { CONFIG } from '../config';
 import { aimPoint, flyoverTime, holeLine, playsAsBetween } from './aim';
 import { BallSim, type BallEvent, type BallEventData } from './ball';
-import { CLUBS, CLUB_BY_ID, accuracyFromMarker, accuracySpread, autoClubIndex, shotParams, stepClub, type Club } from './clubs';
+import { CLUBS, CLUB_BY_ID, MEDIUM_CLUBS, SHOT_SHAPES, accuracyFromMarker, accuracySpread, autoClubIndex, clubKey, shaped, shotParams, stepClub, type Club, type ShotShape } from './clubs';
 import { buildCourse } from './course';
-import { playRules, type Difficulty, type PlayRules } from './difficulty';
+import { isMedium, playRules, type Difficulty, type PlayRules } from './difficulty';
+import { MEDIUM_HOLES } from './holes/medium';
+import { applyResult, createMedium, flagResult, flagsOf, moreCups, pickUpAt, resultText, type FlagResult, type MediumState } from './medium';
 import { windRangeFor } from './style';
 import { HazardField } from './entities/field';
 import type { EntityEvent, GolferBody as EntityGolfer } from './entities/types';
@@ -29,7 +31,7 @@ import { resultName, strikeFeel } from './scoring';
 import type { Action } from '../input/bindings';
 import type { RunSave } from './arcade/meta';
 import { stanceFeet } from './stance';
-import type { Course, Hole, Surface, XYZ, XZ } from './types';
+import type { Course, Hole, HoleFlag, Surface, XYZ, XZ } from './types';
 import { clubItem } from './arcade/items';
 import { adjustLaunch, clubStats, runStats, scaleMarker } from './arcade/modifiers';
 import { buy, canBuy, openDraft, openShop, pickDraft, reroll, leaveShop, skipDraft } from './arcade/offers';
@@ -107,7 +109,11 @@ export type SessionEvent =
   /** Arcade: a boom ball went off at (x, z): the entities within radius were hit (ids). */
   | { type: 'boom'; x: number; z: number; radius: number; hit: string[] }
   /** Arcade: an enemy's moment (a swoop, a honk, a hit, a whiff): its sound and flash. */
-  | { type: 'enemy'; event: EnemyEvent };
+  | { type: 'enemy'; event: EnemyEvent }
+  /** Medium Golf: the hole ended at a flag (the prize toast). */
+  | { type: 'flag'; result: FlagResult; text: string }
+  /** Medium Golf: the target flag or the shot's shape changed (the HUD). */
+  | { type: 'target' };
 
 /** Arcade: an attack in combat, from the meter's tap to the end of the swing. */
 export interface Attack {
@@ -172,6 +178,8 @@ export interface SessionOptions {
   strict?: boolean;
   /** The holes; default the course's three. */
   holes?: readonly Hole[];
+  /** Medium Golf (checks, ?flag=): each hole starts aimed at this flag (with testPutt, on its green). */
+  testFlag?: string;
 }
 
 /** The round as it stands, to save and to resume (game/save.ts keeps it with the putts and a
@@ -321,6 +329,7 @@ export class Session {
   private readonly listeners: ((e: SessionEvent) => void)[] = [];
   private readonly random: RandomSource;
   private readonly testPutt: number;
+  private readonly testFlag: string | undefined;
   private lastPress: XZ | null = null;
   /** A saved round to take up when the next hole is built (resume). */
   private resumeWith: RoundState | null = null;
@@ -341,6 +350,16 @@ export class Session {
   /** The shot's default aim (set at address): the pin, or a point down the fairway. */
   aimAt: XZ = { x: 0, z: 0 };
 
+  // ---- Medium Golf (design/medium-golf-design.md M0): idle outside it ------------------------
+  /** The shot's shape: full, punch (low) or flop (high); back to full for each shot. */
+  shape: ShotShape = `full`;
+  /** The flag aimed at (the caddie's target): its index in the hole's flags. */
+  targetIndex = 0;
+  /** The round's grit, coins and prizes (null outside Medium Golf). */
+  medium: MediumState | null = null;
+  /** The last hole's result at its flag (the toast and the card), null before one. */
+  lastFlag: FlagResult | null = null;
+
   constructor(opts: SessionOptions) {
     this.holes = this.baseHoles = opts.holes ?? HOLES;
     this.holeIndex = Math.min(this.holes.length - 1, Math.max(0, opts.firstHole ?? 0));
@@ -350,6 +369,7 @@ export class Session {
     this.rules = playRules(opts.difficulty);
     this.random = opts.random ?? clockRandom;
     this.testPutt = Math.max(0, opts.testPutt ?? 0);
+    this.testFlag = opts.testFlag;
     this.flow = new Flow(`title`, { strict: opts.strict });
   }
 
@@ -360,9 +380,31 @@ export class Session {
   get hole(): Hole {
     return this.course.hole;
   }
+  /** The club table the round plays with: Medium Golf's stubby bag, else the classic one. */
+  get clubs(): readonly Club[] {
+    return isMedium(this.rules.difficulty) ? MEDIUM_CLUBS : CLUBS;
+  }
+  /** Medium Golf: the hole's flags, Home first (the pin alone outside it). */
+  get flags(): HoleFlag[] {
+    return flagsOf(this.hole);
+  }
+  /** The flag aimed at (Home unless the player picked another). */
+  get targetFlag(): HoleFlag {
+    const f = this.flags;
+    return f[Math.min(this.targetIndex, f.length - 1)];
+  }
+  /** The cup the distances, the putt and the aim are to: the target flag's (the pin's outside
+   * Medium Golf). */
+  get pin(): XZ {
+    return this.targetFlag.pin;
+  }
+  /** The club in hand and its shape as one key (the preview's and the strike's). */
+  get clubKey(): string {
+    return clubKey(this.club.id, this.shape);
+  }
   get club(): Club {
     const c = this.run?.bag[this.slot];
-    if (!c) return CLUBS[this.clubIndex];
+    if (!c) return shaped(this.clubs[this.clubIndex] ?? CLUBS[0], this.shape);
     // Arcade: the bag's club, its name and its carry in play (its stats and wear)
     const base = CLUB_BY_ID[baseOf(c)];
     return { ...base, name: clubItem(c.itemId).name, carry: Math.round(base.carry * clubStats(this.run!, c).carry) };
@@ -406,12 +448,19 @@ export class Session {
     return this.mow ? this.mow.surfaceAt(x, z) : this.course.surfaceAt(x, z);
   }
   distToPin(): number {
-    const p = this.ballPos;
-    return Math.hypot(this.hole.pin.x - p.x, this.hole.pin.z - p.z);
+    const p = this.ballPos,
+      pin = this.pin;
+    return Math.hypot(pin.x - p.x, pin.z - p.z);
   }
   /** The distance to the pin as it plays: the rise to it (or the drop) added (aim.ts playsAs). */
   playsAsToPin(): number {
-    return playsAsBetween((x, z) => this.course.heightAt(x, z), this.ballPos, this.hole.pin);
+    return playsAsBetween((x, z) => this.course.heightAt(x, z), this.ballPos, this.pin);
+  }
+  /** Medium Golf: each flag's distance and plays-as from the ball (the caddie card). */
+  flagDistances(): { id: string; dist: number; plays: number }[] {
+    const p = this.ballPos,
+      h = (x: number, z: number) => this.course.heightAt(x, z);
+    return this.flags.map(f => ({ id: f.id, dist: Math.hypot(f.pin.x - p.x, f.pin.z - p.z), plays: playsAsBetween(h, p, f.pin) }));
   }
   /** The plays-as distance to the shot's default aim (the pin, or round a dogleg its corner). */
   playsAsToAim(): number {
@@ -572,13 +621,49 @@ export class Session {
       if (next === this.slot) return;
       this.setSlot(next);
     } else {
-      const next = stepClub(this.clubIndex, step, this.lie);
+      const next = stepClub(this.clubIndex, step, this.lie, this.clubs);
       if (next === this.clubIndex) return;
       this.clubIndex = next;
+      // a club with no such shape (the putter) plays it full
+      if (!this.clubs[next].shapes) this.shape = `full`;
     }
     this.setMeterRate();
     this.preview!.invalidate();
     this.emit({ type: `club` });
+  }
+
+  /** Medium Golf: the next shot shape (full, punch, flop), at address with the meter idle; a
+   * club without shapes (the putter) stays full. */
+  cycleShape(step = 1): void {
+    if (!isMedium(this.rules.difficulty) || this.flow.state !== `address` || this.meter.state !== `idle` || !this.club.id || !this.clubs[this.clubIndex]?.shapes) return;
+    const i = SHOT_SHAPES.indexOf(this.shape);
+    this.setShape(SHOT_SHAPES[(i + step + SHOT_SHAPES.length) % SHOT_SHAPES.length]);
+  }
+
+  /** Medium Golf: plays the next shot as this shape (full, punch or flop). */
+  setShape(shape: ShotShape): void {
+    if (!isMedium(this.rules.difficulty) || this.flow.state !== `address` || this.meter.state !== `idle`) return;
+    if (shape !== `full` && !this.clubs[this.clubIndex]?.shapes) return;
+    if (shape === this.shape) return;
+    this.shape = shape;
+    this.setMeterRate();
+    this.preview!.invalidate();
+    this.emit({ type: `club` });
+    this.emit({ type: `target` });
+  }
+
+  /** Medium Golf: aims at the next flag (or the one given): the aim, the club and the distances
+   * follow it. At address with the meter idle. */
+  cycleTarget(step = 1, index?: number): void {
+    if (!isMedium(this.rules.difficulty) || this.flow.state !== `address` || this.meter.state !== `idle`) return;
+    const n = this.flags.length;
+    if (n < 2) return;
+    const next = index ?? (this.targetIndex + step + n) % n;
+    if (next < 0 || next >= n || next === this.targetIndex) return;
+    this.targetIndex = next;
+    this.prepareShot(true);
+    this.emit({ type: `club` });
+    this.emit({ type: `target` });
   }
 
   /** Takes unplayable option i (U, then 1 to 4): the penalty, the ball dropped or placed
@@ -625,9 +710,27 @@ export class Session {
       this.beginRun();
       return;
     }
-    this.scores = this.holes.map(() => null);
+    // Medium Golf plays its own three holes; the other modes the course (built behind the
+    // loading card when the hole behind the title is the other course's)
+    const holes = this.courseFor(this.difficulty);
     this.rules = playRules(this.difficulty);
+    this.medium = isMedium(this.difficulty) ? createMedium(holes.length) : null;
+    this.lastFlag = null;
+    if (holes !== this.holes) {
+      this.holes = holes;
+      this.scores = this.holes.map(() => null);
+      this.buildHole(0);
+      return;
+    }
+    this.scores = this.holes.map(() => null);
     this.startHole();
+  }
+
+  /** The holes a difficulty plays: Medium Golf's own, else the course (the classic three, or
+   * what the page was opened with). */
+  courseFor(d: Difficulty): readonly Hole[] {
+    if (isMedium(d)) return this.baseHoles === MEDIUM_HOLES || this.baseHoles.some(h => h.flags) ? this.baseHoles : MEDIUM_HOLES;
+    return this.baseHoles === MEDIUM_HOLES ? HOLES : this.baseHoles;
   }
 
   /** The card's button: the next hole, or after the last, Play again from hole 1. */
@@ -640,6 +743,8 @@ export class Session {
     if (last) {
       this.scores = this.holes.map(() => null);
       this.rules = playRules(this.difficulty);
+      this.medium = isMedium(this.difficulty) ? createMedium(this.holes.length) : null;
+      this.lastFlag = null;
     }
     // the next hole's world is built behind the hole card, then worldReady() tees off
     this.flow.go(`loading`);
@@ -675,9 +780,13 @@ export class Session {
    * is built again in place first (loading). False when it cannot be done now (loading, or
    * the first hole not built yet). */
   resume(r: RoundState): boolean {
-    if (this.flow.state === `loading` || !this.ready || r.hole < 0 || r.hole >= this.holes.length) return false;
+    // (a Medium Golf round resumes on its own holes; its flags so far are not kept)
+    const holes = r.difficulty === `arcade` ? this.holes : this.courseFor(r.difficulty);
+    if (this.flow.state === `loading` || !this.ready || r.hole < 0 || r.hole >= holes.length) return false;
+    this.holes = holes;
     this.difficulty = r.difficulty;
     this.rules = playRules(r.difficulty);
+    if (isMedium(r.difficulty) && this.medium?.results.length !== holes.length) this.medium = createMedium(holes.length);
     this.scores = this.holes.map((_, i) => r.scores[i] ?? null);
     this.resumeWith = { ...r, scores: [...this.scores], ball: { ...r.ball }, wind: { ...r.wind }, history: r.history.map(p => ({ ...p })) };
     // the hole behind the title is the one to resume (an Arcade run's generated hole is not)
@@ -714,7 +823,7 @@ export class Session {
     if (resume) this.wind = { ...resume.wind };
     // Arcade: the hole's hazards and silly green, on the session's seeded stream
     const hazards = (this.hazards =
-      rules.difficulty === `arcade`
+      rules.difficulty === `arcade` || isMedium(rules.difficulty)
         ? new HazardField(course, { rng: this.random.entities?.(), emit: event => this.onEntityEvent(event), wear: cause => (this.wear ? this.wear(cause) : void this.wearClub(cause)),
             // a cursed upgrade's hazard factor (runStats hazards, e.g. Lucky Charm x2): stronger hazards
             strength: this.run ? runStats(this.run).hazards : 1,
@@ -732,6 +841,8 @@ export class Session {
       heightAt: hazards ? hazards.heightAt : course.heightAt,
       surfaceAt: playCourse.surfaceAt,
       cup: { x: hole.pin.x, z: hole.pin.z, radius: rules.cup.radius, captureSpeed: rules.cup.captureSpeed },
+      // Medium Golf: every flag's cup takes the ball
+      moreCups: moreCups(hole),
       wind: this.wind,
       obstacles: course.trees,
       waterY: course.waterY,
@@ -747,13 +858,18 @@ export class Session {
     ball.wind = this.wind;
     ball.onEvent = (type, data) => this.onBallEvent(type, data);
     ball.place(hole.tee.x, hole.tee.z);
+    // Medium Golf: each hole starts aimed at Home, full swing (?flag=<id> for checks: that one)
+    this.targetIndex = Math.max(0, this.flags.findIndex(f => f.id === this.testFlag));
+    this.shape = `full`;
     if (this.testPutt) {
-      // short of the pin along the approach and a little left of it
-      const from = hole.fairway.points[hole.fairway.points.length - 1],
-        len = Math.hypot(hole.pin.x - from.x, hole.pin.z - from.z),
-        ux = (hole.pin.x - from.x) / len,
-        uz = (hole.pin.z - from.z) / len;
-      ball.place(hole.pin.x - (ux * 0.8 + uz * 0.6) * this.testPutt, hole.pin.z - (uz * 0.8 - ux * 0.6) * this.testPutt);
+      // short of the pin along the approach and a little left of it (the target flag's pin, on
+      // its own pad: short of it from the tee's side)
+      const pin = this.pin,
+        from = this.targetIndex ? hole.tee : hole.fairway.points[hole.fairway.points.length - 1],
+        len = Math.hypot(pin.x - from.x, pin.z - from.z),
+        ux = (pin.x - from.x) / len,
+        uz = (pin.z - from.z) / len;
+      ball.place(pin.x - (ux * 0.8 + uz * 0.6) * this.testPutt, pin.z - (uz * 0.8 - ux * 0.6) * this.testPutt);
     }
     this.preview = new PreviewController(
       createPreview(playCourse, this.wind, {
@@ -810,18 +926,37 @@ export class Session {
     this.prepareShot();
   }
 
-  /** Ready for the next shot: aim at the pin, pick the club, reset meter and golfer. */
-  private prepareShot(): void {
-    const p = this.ballPos,
-      h = (x: number, z: number) => this.course.heightAt(x, z),
-      edge = ellipseEdgeDistance(this.hole.green, p.x, p.z),
-      pick = (d: number) => (this.run ? this.setSlot(autoSlot(this.run, this.lie, d, edge)) : void (this.clubIndex = autoClubIndex(this.lie, d, edge)));
+  /** Medium Golf: the flag whose green the ball is on or just off (within
+   * flow.autoPutterFringe of its edge), else -1. */
+  private flagGreenAt(p: XZ): number {
+    const flags = this.flags;
+    if (flags.length < 2) return -1;
+    for (let i = 0; i < flags.length; i++) if (ellipseEdgeDistance(flags[i].green ?? this.hole.green, p.x, p.z) <= FLOW.autoPutterFringe) return i;
+    return -1;
+  }
+
+  /** Ready for the next shot: aim at the pin, pick the club, reset meter and golfer. Medium
+   * Golf: on (or by) a flag's green that flag becomes the target; a shot to a bonus flag aims
+   * straight at it; retarget (the player chose a flag): the shot's shape stays. */
+  private prepareShot(retarget = false): void {
+    const p = this.ballPos;
+    if (!retarget) {
+      const on = this.flagGreenAt(p);
+      if (on >= 0) this.targetIndex = on;
+      this.shape = `full`;
+    }
+    const h = (x: number, z: number) => this.course.heightAt(x, z),
+      target = this.targetFlag,
+      edge = ellipseEdgeDistance(target.green ?? this.hole.green, p.x, p.z),
+      pick = (d: number) => (this.run ? this.setSlot(autoSlot(this.run, this.lie, d, edge)) : void (this.clubIndex = autoClubIndex(this.lie, d, edge, this.clubs)));
     // the club for the distance as it plays (uphill longer, downhill shorter)
     pick(this.playsAsToPin());
+    if (!this.clubs[this.clubIndex]?.shapes) this.shape = `full`;
     // at the pin when it is in reach; on a long hole down the fairway; round a dogleg no further
-    // than its corner (and a club for that, when the one picked would fly through it)
-    let aim = aimPoint(this.hole, p, this.club.carry, h);
-    if (aim !== this.hole.pin && this.club.carry > 0) {
+    // than its corner (and a club for that, when the one picked would fly through it). A bonus
+    // flag: straight at it.
+    let aim = target.tier === `home` ? aimPoint(this.hole, p, this.club.carry, h) : target.pin;
+    if (aim !== this.hole.pin && aim !== target.pin && this.club.carry > 0) {
       const d = playsAsBetween(h, p, aim);
       if (d * CONFIG.flow.autoClubCarryFactor < this.club.carry * 0.9) {
         pick(d);
@@ -895,7 +1030,7 @@ export class Session {
   private strike(): void {
     const ball = this.ball!,
       { power, accuracy } = this.pending!,
-      launch = shotParams({ clubId: this.club.id, power, accuracy, lie: this.lie, aimYaw: this.yaw, putterRange: puttRange(this.rules, this.distToPin()), lies: this.rules.lies }),
+      launch = shotParams({ clubId: this.club.id, power, accuracy, lie: this.lie, aimYaw: this.yaw, putterRange: puttRange(this.rules, this.distToPin()), lies: this.rules.lies, shape: this.shape }),
       shot = this.run ? this.arcadeStrike(launch) : launch;
     this.shotHistory.push({ x: this.ballPos.x, z: this.ballPos.z });
     this.splits = [];
@@ -967,8 +1102,10 @@ export class Session {
       // the score first: whoever hears the flow go to holed reads it on the card (the autosave)
       this.scores[this.holeIndex] = knocked ? Math.max(1, this.stroke - 1) : this.stroke;
       if (this.run) this.runHoleDone();
+      // Medium Golf: the first flag sunk ends the hole and counts (the cup the ball dropped into)
+      if (this.medium) this.mediumHoleDone(this.flags[ball.cupIndex] ?? this.flags[0], this.scores[this.holeIndex]!, false);
       this.flow.go(`holed`);
-      this.emit({ type: `banner`, text: resultName(this.stroke, this.hole.par), seconds: 2.5 });
+      this.emit({ type: `banner`, text: this.medium && this.lastFlag ? `${this.lastFlag.won ? `` : `No prize: `}${CONFIG.medium.tiers[this.lastFlag.tier].name} flag!` : resultName(this.stroke, this.hole.par), seconds: 2.5 });
       // the replay starts flow.scorecardDelayMs later
       this.timer = 0;
       return;
@@ -990,8 +1127,9 @@ export class Session {
       this.flow.go(`runOver`);
       return;
     }
-    // the maximum score (double par, penalties included) reached without holing: pick up
-    if (mustPickUp(this.stroke - 1, this.hole.par, false)) {
+    // the maximum score (double par, penalties included; Medium Golf: the Home target + 4)
+    // reached without holing: pick up
+    if (this.medium ? this.stroke - 1 >= pickUpAt(this.hole) : mustPickUp(this.stroke - 1, this.hole.par, false)) {
       this.pickUp();
       return;
     }
@@ -1006,11 +1144,12 @@ export class Session {
   /** Picks up at the maximum score: the hole is scored at double par, then the card (no
    * replay: the last shot did not hole). */
   private pickUp(): void {
-    const max = maxStrokes(this.hole.par);
+    const max = this.medium ? pickUpAt(this.hole) : maxStrokes(this.hole.par);
     this.pickedUp = true;
     this.scores[this.holeIndex] = max;
     this.record.length = 0;
     if (this.run) this.runHoleDone();
+    if (this.medium) this.mediumHoleDone(this.flags[0], max, true);
     this.emit({ type: `banner`, text: `Picked up: max ${max}`, seconds: 2.5 });
     this.flow.go(`holed`);
     this.timer = 0;
@@ -1437,6 +1576,15 @@ export class Session {
     const r = this.run,
       c = r && this.shotPutter ? r.bag[this.shotSlot] : undefined;
     return c ? Math.max(this.rules.gimmeRadius, clubStats(r!, c).cupPull) : this.rules.gimmeRadius;
+  }
+
+  /** Medium Golf: the hole ended at `flag` in `strokes` (or picked up): the result, grit,
+   * coins and the prize, and the toast. */
+  private mediumHoleDone(flag: HoleFlag, strokes: number, pickedUp: boolean): void {
+    const r = flagResult(this.hole, flag, strokes, pickedUp);
+    this.lastFlag = r;
+    this.medium = applyResult(this.medium!, r, this.holeIndex);
+    this.emit({ type: `flag`, result: r, text: resultText(r) });
   }
 
   /** The hole is done (holed or picked up): the bank, coins and style. */
@@ -2076,7 +2224,7 @@ export class Session {
     }
     this.preview!.update({
       from: this.ballPos,
-      clubId: this.club.id,
+      clubId: this.clubKey,
       lie: this.lie,
       yaw: this.yaw,
       meterState: meter.state,
@@ -2136,7 +2284,7 @@ export class Session {
     // a ball at rest that cannot be found (deep in the woods): lost, stroke and distance
     if (ball.phase === `rest` && isLostBall(this.course, ball.position)) ball.declareLost();
     // a gimme: at rest close enough to the cup, it is holed and the tap-in counted
-    else if (ball.phase === `rest` && isGimme(ball.position, this.hole.pin, this.gimmeRadius())) {
+    else if (ball.phase === `rest` && ball.cup && isGimme(ball.position, ball.cup, this.gimmeRadius())) {
       ball.holeOut();
       this.holeGimme = true;
       this.stroke += 1;

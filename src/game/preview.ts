@@ -45,7 +45,8 @@ export interface PreviewOptions {
 }
 
 export interface ShotPreview {
-  run(from: XZ, clubId: string, power: number, accuracy: number, lie: Surface, aimYaw: number): PreviewResult;
+  /** `toRest`: run a full shot on to its rest (Medium Golf's bot); default to the landing. */
+  run(from: XZ, clubId: string, power: number, accuracy: number, lie: Surface, aimYaw: number, toRest?: boolean): PreviewResult;
 }
 
 /** The preview simulator for a course and wind; the options default to the original rules. */
@@ -56,6 +57,8 @@ export function createPreview(course: Course, wind: XZ, opts: PreviewOptions = {
       heightAt: course.heightAt,
       surfaceAt: course.surfaceAt,
       cup: { x: pin.x, z: pin.z, radius: cup.radius, captureSpeed: cup.captureSpeed },
+      // Medium Golf: the bonus flags' cups take the ball too
+      moreCups: (course.hole.flags ?? []).filter(f => f.tier !== 'home').map(f => f.pin),
       wind,
       waterY: course.waterY,
       waterAt: course.waterAt,
@@ -88,7 +91,7 @@ export function createPreview(course: Course, wind: XZ, opts: PreviewOptions = {
     }
     return path;
   }
-  function run(from: XZ, clubId: string, power: number, accuracy: number, lie: Surface, aimYaw: number): PreviewResult {
+  function run(from: XZ, clubId: string, power: number, accuracy: number, lie: Surface, aimYaw: number, toRest = false): PreviewResult {
     if (timed) at = timed.start();
     sim.place(from.x, from.z);
     landed = null;
@@ -99,7 +102,7 @@ export function createPreview(course: Course, wind: XZ, opts: PreviewOptions = {
     sim.launch({ ...(opts.adjust ? opts.adjust(launch, clubId) : launch), effect: opts.effect?.() ?? null });
     const path: XYZ[] = [{ x: from.x, y: sim.position.y, z: from.z }],
       dt = putt ? P.puttStepDt : P.stepDt,
-      longer = putt ? 1 : (opts.aimLine?.() ?? 1);
+      longer = putt ? 1 : toRest ? Infinity : (opts.aimLine?.() ?? 1);
     // past the landing (Laser Sight): the ground walked since, against the carry
     let reach = Infinity,
       walked = 0;

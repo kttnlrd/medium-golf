@@ -3,6 +3,7 @@
 import type { Course, XZ } from '../game/types';
 import { gridSurface, type BakeGrid } from '../render/bake';
 import { groundFor } from '../game/style';
+import { tierStyle } from '../game/medium';
 
 const COLORS: Record<string, string> = {
   rough: `#3f6b2a`,
@@ -23,6 +24,8 @@ export interface MinimapFrame {
   land: XZ | null;
   /** Changes whenever path, spread or land change (the preview's version). */
   version: number;
+  /** Medium Golf: the flag aimed at (its index in the hole's flags), ringed. */
+  target?: number;
 }
 
 export interface Minimap {
@@ -96,11 +99,14 @@ export function createMinimap(course: Course, canvas: HTMLCanvasElement, grid?: 
     lastZ = NaN,
     lastHistory = -1,
     lastFlight = -2,
-    lastVersion = NaN;
+    lastVersion = NaN,
+    lastTarget = -1;
+  const flags = course.hole.flags;
   return {
-    draw({ ball, history, flight, path, spread, land, version }) {
+    draw({ ball, history, flight, path, spread, land, version, target = 0 }) {
       const nFlight = flight ? flight.length : -1;
-      if (ball.x === lastX && ball.z === lastZ && history.length === lastHistory && nFlight === lastFlight && version === lastVersion) return;
+      if (ball.x === lastX && ball.z === lastZ && history.length === lastHistory && nFlight === lastFlight && version === lastVersion && target === lastTarget) return;
+      lastTarget = target;
       lastX = ball.x;
       lastZ = ball.z;
       lastHistory = history.length;
@@ -108,6 +114,28 @@ export function createMinimap(course: Course, canvas: HTMLCanvasElement, grid?: 
       lastVersion = version;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(base, 0, 0);
+      // Medium Golf: every flag in its tier's colour with its target, the one aimed at ringed
+      if (flags?.length) {
+        flags.forEach((f, i) => {
+          const st = tierStyle(f.tier),
+            x = mx(f.pin.x),
+            y = my(f.pin.z);
+          if (i === target) dot(f.pin.x, f.pin.z, 7, null, `#ffffff`);
+          ctx.strokeStyle = `#f3eedf`;
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y - 13 * dpr);
+          ctx.stroke();
+          ctx.fillStyle = st.cloth;
+          ctx.fillRect(x, y - 13 * dpr, 11 * dpr, 8 * dpr);
+          ctx.fillStyle = st.ink;
+          ctx.font = `bold ${7.5 * dpr}px system-ui, sans-serif`;
+          ctx.textAlign = `center`;
+          ctx.textBaseline = `middle`;
+          ctx.fillText(String(f.target), x + 5.5 * dpr, y - 8.8 * dpr);
+        });
+      } else {
       // the flag
       ctx.strokeStyle = `#f3eedf`;
       ctx.lineWidth = 1.5 * dpr;
@@ -117,6 +145,7 @@ export function createMinimap(course: Course, canvas: HTMLCanvasElement, grid?: 
       ctx.stroke();
       ctx.fillStyle = `#c4452d`;
       ctx.fillRect(mx(pin.x), my(pin.z) - 9 * dpr, 6 * dpr, 4 * dpr);
+      }
       // past shots, joined by dotted lines to the next (or the ball)
       for (let i = 0; i < history.length; i++) {
         const next = history[i + 1] || (flight ? null : ball);

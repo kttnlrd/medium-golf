@@ -1,0 +1,229 @@
+/* Medium Golf's HUD (ui/medium.ts): the caddie card, the shape button, the prize toast and
+   the scorecard's flag lines. The title's chooser takes a fourth segment. */
+#difficulty {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+#difficulty #diff-medium {
+  position: relative;
+}
+#diff-medium .badge-new {
+  background: #2f6fd6;
+}
+body[data-difficulty="medium"] #diff-note {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#caddie {
+  top: calc(max(12px, env(safe-area-inset-top)) + 152px);
+  left: max(12px, env(safe-area-inset-left));
+  width: 300px;
+  padding: 8px 10px 6px;
+  position: absolute;
+}
+#caddie.hidden,
+#shape-btn.hidden,
+#prize-toast.hidden {
+  display: none;
+}
+#caddie .cd-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+#caddie .cd-grit {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 14px;
+}
+#caddie .cd-grit.low {
+  color: #c4452d;
+}
+#caddie .cd-coins {
+  font-size: 13px;
+  opacity: 0.8;
+}
+#caddie .cd-cols {
+  display: grid;
+  grid-template-columns: 1fr auto auto 34px;
+  gap: 7px;
+  font-size: 9.5px;
+  opacity: 0.65;
+  padding: 0 4px 2px 37px;
+}
+#caddie .cd-cols span:nth-child(n + 2) {
+  text-align: right;
+}
+#caddie .cd-m {
+  white-space: nowrap;
+}
+#caddie .cd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#caddie li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto auto 34px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 34px;
+  pointer-events: auto;
+}
+#caddie li.on {
+  background: #1d3a2a1a;
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+#caddie li.out {
+  opacity: 0.55;
+}
+.cd-cloth {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 18px;
+  border-radius: 2px;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: var(--serif);
+  box-shadow: 0 0 0 1px #0003;
+}
+#caddie .cd-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  font-size: 13px;
+  min-width: 0;
+}
+#caddie .cd-prize {
+  font-size: 11px;
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#caddie .cd-dist {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.05;
+  font-size: 13px;
+}
+#caddie .cd-plays {
+  font-size: 10.5px;
+  opacity: 0.75;
+}
+#caddie .cd-left {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+#caddie .cd-g {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+#caddie .cd-g.up {
+  color: #2f8a3a;
+}
+#caddie .cd-g.down {
+  color: #c4452d;
+}
+#caddie .cd-key {
+  font-size: 10.5px;
+  margin-top: 2px;
+  opacity: 0.7;
+}
+
+#shape-btn {
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 74px);
+  left: max(12px, env(safe-area-inset-left));
+  position: absolute;
+  min-height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  pointer-events: auto;
+}
+#shape-btn .sh-text {
+  font-weight: 700;
+}
+#shape-btn[data-shape="punch"] {
+  box-shadow: inset 0 -4px 0 #c47a2d;
+}
+#shape-btn[data-shape="flop"] {
+  box-shadow: inset 0 -4px 0 #2f6fd6;
+}
+
+#prize-toast {
+  position: fixed;
+  top: 60%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  min-width: 300px;
+  max-width: 90vw;
+  padding: 14px 22px 12px;
+  border-radius: 14px;
+  background: #fbf8ef;
+  color: #1d2a20;
+  text-align: center;
+  box-shadow: 0 6px 24px #0006, inset 0 0 0 4px var(--tier, #e7b427);
+  pointer-events: none;
+  font-family: Georgia, serif;
+}
+#prize-toast .pt-head {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+#prize-toast .pt-text {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 4px 0;
+}
+#prize-toast.miss .pt-text {
+  font-weight: 400;
+}
+
+#sc-medium {
+  margin: 6px 0 4px;
+  text-align: left;
+}
+#sc-medium .scm-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  padding: 2px 0;
+}
+#sc-medium .scm-line.win .scm-text {
+  font-weight: 700;
+}
+#sc-medium .scm-grit {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.8;
+}
+#sc-medium .scm-total {
+  margin-top: 4px;
+}
+
+@media (max-height: 520px), (max-width: 640px) {
+  #caddie {
+    top: auto;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 126px);
+    width: 250px;
+    padding: 4px 6px;
+  }
+  #caddie li {
+    min-height: 28px;
+    padding: 2px;
+  }
+}

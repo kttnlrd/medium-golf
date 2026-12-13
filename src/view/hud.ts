@@ -7,6 +7,8 @@ import { holeLength } from '../game/holes';
 import { scoreCard } from '../game/scoring';
 import type { Session } from '../game/session';
 import { hintState, keyHints } from '../ui/hints';
+import { currentHintLabels } from '../input/hub';
+import { isMedium } from '../game/difficulty';
 import type { Hud } from '../ui/hud';
 import { createUnplayable, type UnplayableUi } from '../ui/unplayable';
 
@@ -73,7 +75,7 @@ export function bindHud(hud: Hud, session: Session): HudView {
       hud.setInfo({ hole: s.hole.number, holes: s.holes.length, par: s.hole.par, stroke: s.stroke, dist: s.distToPin(), lie: s.lie, plays: s.playsAsToPin() });
       // the view button: on the green, at address
       hud.setView(aiming && putting, s.topDown);
-      hud.setKeys(keyHints(hintState(s.state), putting, !!s.putt?.oneStep));
+      hud.setKeys(keyHints(hintState(s.state), putting, !!s.putt?.oneStep, currentHintLabels(), isMedium(s.rules.difficulty)));
       hud.setSwing(s.meter, {
         flow: s.state,
         carry: aiming ? s.preview!.view.carry : null,

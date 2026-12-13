@@ -68,6 +68,12 @@ export class PreviewController {
     private tune: PreviewTuning = CONFIG.preview,
   ) {}
 
+  /** One run of the preview's simulator, uncached (a bot reading the preview as a player would:
+   * tests/sim/mediumBot.ts). */
+  runShot(from: XZ, clubId: string, power: number, accuracy: number, lie: Surface, aimYaw: number): PreviewResult {
+    return this.preview.run(from, clubId, power, accuracy, lie, aimYaw, true);
+  }
+
   /** Forget every run (a moving green: the runs went stale) and what was shown. */
   refresh(): void {
     this.cache.clear();

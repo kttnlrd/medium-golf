@@ -70,6 +70,36 @@ export interface HoleRock extends XZ {
   r: number;
 }
 
+/** Medium Golf's flag tiers (design/medium-golf-design.md 2.3): Home is the hole's own pin. */
+export type FlagTier = 'home' | 'blue' | 'purple' | 'gold';
+export const FLAG_TIERS: readonly FlagTier[] = ['home', 'blue', 'purple', 'gold'];
+
+/** What a flag pays when sunk at or under its target (M0: placeholders, recorded and shown).
+ * `coins` and `grit` add to the round's counters; `draft` is only recorded. */
+export type PrizeKind = 'coins' | 'grit' | 'draft';
+export const PRIZE_KINDS: readonly PrizeKind[] = ['coins', 'grit', 'draft'];
+export interface Prize {
+  kind: PrizeKind;
+  /** Coins or grit; a draft's count (default 1). */
+  amount?: number;
+  /** The words on the toast and the caddie card ("+1 stroke", "Rare draft"). */
+  label: string;
+}
+
+/** One of a Medium Golf hole's flags (design 2.1): a cup with a shot target and a prize. The
+ * Home flag is the hole's own `pin` on its `green` (no `green` of its own); a bonus flag
+ * brings its own green pad. */
+export interface HoleFlag {
+  id: string;
+  tier: FlagTier;
+  pin: XZ;
+  /** A bonus flag's green pad (the Home flag uses the hole's green). */
+  green?: Ellipse;
+  /** Sink it in this many shots or fewer (penalties counted) for the prize. Home: the par. */
+  target: number;
+  prize: Prize;
+}
+
 /** A hole as data (data/holes/hole<n>.json; every field in docs/course-format.md). */
 export interface Hole {
   number: number;
@@ -118,6 +148,8 @@ export interface Hole {
   entities?: HoleEntity[];
   /** Free-form markers for the game (`boss`, the generator's `act`, `template`, `retries`). */
   params?: Record<string, number | string | boolean>;
+  /** Medium Golf: the hole's flags, Home first (design 2.1). None: one cup, the pin. */
+  flags?: HoleFlag[];
 }
 
 /** A rock on the built course: where it stands (y the ground), its radius, and its collision
@@ -165,4 +197,6 @@ export interface Course {
   /** How much of the green's putting plane a point takes, 0 to 1 (all of it on the green,
    * easing out over the fringe; none by a bunker or the pond): a silly green's mask. */
   greenWeight?: (x: number, z: number) => number;
+  /** Medium Golf: the bonus flags' green pads (their own flat putting surfaces). */
+  pads?: { flagId: string; green: Ellipse; y: number }[];
 }

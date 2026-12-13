@@ -16,7 +16,7 @@ import { bakeSteps, type Bake } from '../render/bake';
 import { disposeObject } from '../render/dispose';
 import type { Hud } from '../ui/hud';
 import { createMinimap, type Minimap } from '../ui/minimap';
-import { createFlag, type Flag } from '../world/flag';
+import { createFlags, type Flag } from '../world/flag';
 import { createGrass, type Grass } from '../world/grass';
 import { createSlopeArrows } from '../world/slopeArrows';
 import { createTerrain } from '../world/terrain';
@@ -114,7 +114,7 @@ export function createWorld(stage: Stage, session: Session, hud: Hud, opts: Worl
         if (w.water) scene.add(w.water.mesh);
         w.grass = createGrass(course, bake!, renderer);
         scene.add(w.grass.group);
-        w.flag = createFlag(course);
+        w.flag = createFlags(course);
         scene.add(w.flag.group);
         w.slopeMesh = createSlopeArrows(course);
         scene.add(w.slopeMesh);
