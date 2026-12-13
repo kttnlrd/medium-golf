@@ -18,6 +18,8 @@ import { bearing } from '../../src/game/math';
 import { COMPETENT, type BotSkill } from './bot';
 
 const STEP = 1 / 60;
+/** A putt's strength over the pin mark's (which stops the ball at the hole's edge). */
+const PAST = 1.15;
 
 const gauss = (rng: Rng): number => {
   let u = 0,
@@ -88,6 +90,9 @@ export interface HoleRun {
   result: FlagResult | null;
   shots: number;
   stuck: boolean;
+  /** The session at the end as JSON (ball, scores, grit, coins, prizes): the same seed must
+   * give the same text. */
+  final: string;
 }
 
 /** How the bot picks its full shots: `caddie` reads the preview (club, shape and power; shapes
@@ -139,7 +144,8 @@ export function playMediumHole(seed: number, index: number, wanted: string, skil
       const want = s.flags.findIndex(fl => fl.id === wanted);
       if (s.targetIndex !== want && !s.putting && s.lie !== `green`) s.cycleTarget(0, want);
       let power = 0;
-      if (s.putting && s.lie === `green`) power = s.putt!.pin * (1 + gauss(rng) * skill.putt);
+      // a putt firm enough to finish a little past the hole (the pin mark dies at its edge)
+      if (s.putting && s.lie === `green`) power = s.putt!.pin * PAST * (1 + gauss(rng) * skill.putt);
       else if (s.putting) power = puttFromFringe(s) * (1 + gauss(rng) * skill.putt);
       else if (policy === `simple`) power = Math.min(1, (s.playsAsToAim() / s.club.carry) * 0.97) * (1 + gauss(rng) * skill.power);
       else {
@@ -158,7 +164,9 @@ export function playMediumHole(seed: number, index: number, wanted: string, skil
     }
     step();
   }
-  return { hole: index + 1, wanted, result: s.lastFlag, shots, stuck };
+  const b = s.ball?.position,
+    final = JSON.stringify({ state: s.state, ball: b ? [b.x, b.y, b.z] : null, scores: s.scores, medium: s.medium, steps });
+  return { hole: index + 1, wanted, result: s.lastFlag, shots, stuck, final };
 }
 
 export interface FlagStats {

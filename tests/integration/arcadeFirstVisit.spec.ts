@@ -22,10 +22,15 @@ const toBall = (page: Page): Promise<string> =>
     return s;
   });
 
-test('a first visit opens on Arcade, the choice is kept, the tip shows once @arcade', async ({ page }) => {
+test('a first visit opens on Medium Golf, Arcade is a tap away, the choice is kept, the tip shows once @arcade', async ({ page }) => {
   test.setTimeout(240_000);
   mkdirSync(DIR, { recursive: true });
   const errors = await openManual(page, 'firstrun=1');
+  // M0: the fun test is the first visit's mode (Arcade before it)
+  await expect(page.locator('#diff-medium')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#title-name')).toHaveText('Medium Golf');
+  await expect(page.locator('#t-holes')).toHaveText('3');
+  await page.evaluate(() => window.game!.click('diff-arcade'));
   await expect(page.locator('#diff-arcade')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#arcade-new')).toBeVisible();
   await expect(page.locator('#arcade-new')).toHaveText(/new/i);

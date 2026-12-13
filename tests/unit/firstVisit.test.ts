@@ -1,4 +1,5 @@
-// Arcade on the title for a new player: the first visit opens on Arcade, a kept choice wins,
+// The title for a new player: the first visit opens on Medium Golf's fun test (M0; Arcade
+// before it), a kept choice wins,
 // a test browser keeps Casual; the first-run tip is due once, only in an Arcade run when the
 // player can act, and names the player's bindings.
 import { describe, expect, it } from 'vitest';
@@ -8,14 +9,14 @@ import { currentHintLabels } from '../../src/input/hub';
 import { tipDue, tipLines } from '../../src/ui/firstTip';
 
 describe('the difficulty the title opens on', () => {
-  it('a first visit (nothing kept) opens on Arcade', () => {
-    expect(CONFIG.difficulty.firstVisit).toBe('arcade');
-    expect(firstDifficulty(null, false)).toBe('arcade');
-    expect(firstDifficulty(undefined, false)).toBe('arcade');
-    expect(firstDifficulty('nonsense', false)).toBe('arcade');
+  it('a first visit (nothing kept) opens on Medium Golf', () => {
+    expect(CONFIG.difficulty.firstVisit).toBe('medium');
+    expect(firstDifficulty(null, false)).toBe('medium');
+    expect(firstDifficulty(undefined, false)).toBe('medium');
+    expect(firstDifficulty('nonsense', false)).toBe('medium');
   });
   it('the last choice is kept, whatever it was', () => {
-    for (const d of ['casual', 'real', 'arcade'] as const) {
+    for (const d of ['casual', 'real', 'arcade', 'medium'] as const) {
       expect(firstDifficulty(d, false)).toBe(d);
       expect(firstDifficulty(d, true)).toBe(d);
     }
