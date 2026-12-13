@@ -6,7 +6,7 @@ import type { Session } from '../game/session';
 import { currentHintLabels } from '../input/hub';
 import { createMediumHud, type FlagRow } from '../ui/medium';
 
-const SHOWN = new Set([`flyover`, `address`, `swing`, `downswing`, `flight`, `rolling`, `settle`, `walk`, `holed`]);
+const SHOWN = new Set([`flyover`, `address`, `swing`, `downswing`, `flight`, `rolling`, `settle`, `walk`]);
 
 export function bindMediumHud(session: Session): { update(): void } {
   const ui = createMediumHud({ target: i => session.cycleTarget(0, i), shape: () => session.cycleShape() });
