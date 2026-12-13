@@ -1,10 +1,12 @@
-// The enemies' meshes, built in code in the game's low-poly look (flat-shaded standard
-// materials, few sides) and animated procedurally from their state: an angry plover (flapping,
+// The enemies' meshes: the Sculta models (src/render/models.ts) or, with models off or missing,
+// built in code in the game's low-poly look (flat-shaded standard materials, few sides). Either
+// way the parts hang in the same pivot groups and are animated procedurally from their state: an angry plover (flapping,
 // swooping, pecking), a gopher and its mound (a dirt bump runs along as it tunnels), a goose
 // (waddling, neck out to strike) and the groundskeeper on his ride-on mower. Each shows its
 // body: the hit flash, the stun's stars, beaten. Reads only; never changes the game.
 import * as THREE from 'three';
 import type { EnemyBody } from '../../game/enemies';
+import { modelRig, type ModelRig } from '../../render/models';
 
 type Ground = (x: number, z: number) => number;
 
@@ -51,6 +53,15 @@ function stunStars(radius: number): THREE.Group {
   return g;
 }
 
+/** Moves a model part's meshes into a pivot group of the code-built rig, the group placed at
+ * the part's pivot less `origin` (the rig's frame: a bird's body centre). */
+function adopt(target: THREE.Object3D, part: THREE.Group, origin = new THREE.Vector3()): void {
+  target.position.copy(part.position).sub(origin);
+  target.rotation.set(0, 0, 0);
+  target.scale.setScalar(1);
+  for (const c of [...part.children]) target.add(c);
+}
+
 /** Turns a heading (0 toward -z) into the group's y rotation (the model's front is +x). */
 const faceY = (heading: number) => Math.PI / 2 - heading;
 
@@ -95,10 +106,23 @@ export function ploverMesh(): EnemyMesh {
     l.position.set(0, -0.24, z);
     legs.add(l);
   }
-  stars.position.set(0.3, 0.35, 0);
-  bird.add(body, belly, head, cap, mask, beak, wingL, wingR, legs, stars);
-  // a little bigger than life, so it reads from the walking camera
-  bird.scale.setScalar(1.2);
+  const rig = modelRig('plover', { wingL: ['wing_l', 'tip_l'], wingR: ['wing_r', 'tip_r'], legs: ['legs'] });
+  if (rig) {
+    // the model is made at the drawn size; the bird's frame is its body centre
+    const centre = new THREE.Vector3(0, 0.36, 0);
+    for (const g of [wingL, wingR, legs]) g.clear();
+    adopt(wingL, rig.parts.wingL, centre);
+    adopt(wingR, rig.parts.wingR, centre);
+    adopt(legs, rig.parts.legs, centre);
+    rig.parts.body.position.sub(centre);
+    stars.position.set(0.36, 0.42, 0);
+    bird.add(rig.parts.body, wingL, wingR, legs, stars);
+  } else {
+    stars.position.set(0.3, 0.35, 0);
+    bird.add(body, belly, head, cap, mask, beak, wingL, wingR, legs, stars);
+    // a little bigger than life, so it reads from the walking camera
+    bird.scale.setScalar(1.2);
+  }
   group.add(bird);
   group.traverse(o => ((o as THREE.Mesh).castShadow = true));
   const mats = materialsOf(group);
@@ -151,15 +175,28 @@ export function gopherMesh(): EnemyMesh {
     eye.position.set(0.15, 0.66, z * 0.7);
     critter.add(ear, eye);
   }
-  stars.position.set(0.04, 0.9, 0);
-  critter.add(body, head, snout, teeth, stars);
-  critter.scale.setScalar(1.3);
-  hole.rotation.x = -Math.PI / 2;
-  hole.position.y = 0.205;
-  mound.position.y = 0.1;
-  const den = new THREE.Group();
-  den.add(mound, hole);
-  group.add(critter, bump);
+  const den = new THREE.Group(),
+    rig = modelRig('gopher', { critter: ['critter', 'cheeks', 'nose', 'teeth', 'eyes', 'ears', 'paws'], den: ['mound', 'hole'], bump: ['bump'] });
+  let ridge: THREE.Object3D = bump;
+  if (rig) {
+    // the model's critter stands at the drawn size, feet at its origin
+    critter.clear();
+    adopt(critter, rig.parts.critter);
+    stars.position.set(0.05, 1.17, 0);
+    critter.add(stars);
+    adopt(den, rig.parts.den);
+    ridge = rig.parts.bump;
+    group.add(critter, ridge);
+  } else {
+    stars.position.set(0.04, 0.9, 0);
+    critter.add(body, head, snout, teeth, stars);
+    critter.scale.setScalar(1.3);
+    hole.rotation.x = -Math.PI / 2;
+    hole.position.y = 0.205;
+    mound.position.y = 0.1;
+    den.add(mound, hole);
+    group.add(critter, bump);
+  }
   group.traverse(o => ((o as THREE.Mesh).castShadow = true));
   // the den stays where it was dug (its own group: placed in world space)
   const root = new THREE.Group();
@@ -181,8 +218,8 @@ export function gopherMesh(): EnemyMesh {
       critter.position.y = (rise - 1) * 0.9 + (b.mode === 'up' ? Math.abs(Math.sin(time * 9)) * 0.04 : 0);
       critter.rotation.z = b.mode === 'bonked' ? Math.sin(time * 12) * 0.3 : 0;
       // the dirt bump that runs along as it tunnels, and sits on the ball while it lurks
-      bump.visible = b.mode === 'tunnel' || b.mode === 'lurk';
-      bump.scale.set(1, 0.6 + 0.15 * Math.sin(time * 20), 1);
+      ridge.visible = b.mode === 'tunnel' || b.mode === 'lurk';
+      ridge.scale.set(1, 0.6 + 0.15 * Math.sin(time * 20), 1);
       den.visible = true;
       stars.visible = b.stun > 0 || b.mode === 'bonked';
       stars.rotation.y = time * 6;
@@ -221,13 +258,28 @@ export function gooseMesh(): EnemyMesh {
     eye.position.set(0.12, 0.56, z);
     neck.add(eye);
   }
-  neck.add(neckMesh, head, beak);
-  neck.position.set(0.3, 0.6, 0);
-  legL.position.set(0, 0.15, -0.09);
-  legR.position.set(0, 0.15, 0.09);
-  stars.position.set(0.35, 1.3, 0);
-  bird.add(body, tail, neck, legL, legR, stars);
-  bird.scale.setScalar(1.25);
+  const rig = modelRig('goose', { neck: ['neck', 'bill', 'knob', 'eyes'], legL: ['leg_l'], legR: ['leg_r'] });
+  let legs: [THREE.Object3D, THREE.Object3D] = [legL, legR],
+    // the neck's pivot and how far forward it goes in a wind-up, in the bird's frame
+    neckX = 0.3,
+    reach = 0.15;
+  if (rig) {
+    neck.clear();
+    adopt(neck, rig.parts.neck);
+    neckX = neck.position.x;
+    reach = 0.19;
+    legs = [rig.parts.legL, rig.parts.legR];
+    stars.position.set(0.45, 1.65, 0);
+    bird.add(rig.parts.body, neck, ...legs, stars);
+  } else {
+    neck.add(neckMesh, head, beak);
+    neck.position.set(0.3, 0.6, 0);
+    legL.position.set(0, 0.15, -0.09);
+    legR.position.set(0, 0.15, 0.09);
+    stars.position.set(0.35, 1.3, 0);
+    bird.add(body, tail, neck, legL, legR, stars);
+    bird.scale.setScalar(1.25);
+  }
   group.add(bird);
   group.traverse(o => ((o as THREE.Mesh).castShadow = true));
   const mats = materialsOf(group);
@@ -241,13 +293,13 @@ export function gooseMesh(): EnemyMesh {
       const moving = b.mode === 'chase' || b.mode === 'return' || b.mode === 'flee',
         w = time * (b.mode === 'flee' ? 22 : 14);
       // a waddle: legs and a roll; grazing, the neck goes down to the grass
-      legL.rotation.z = moving ? Math.sin(w) * 0.5 : 0;
-      legR.rotation.z = moving ? -Math.sin(w) * 0.5 : 0;
+      legs[0].rotation.z = moving ? Math.sin(w) * 0.5 : 0;
+      legs[1].rotation.z = moving ? -Math.sin(w) * 0.5 : 0;
       bird.rotation.x = moving ? Math.sin(w) * 0.08 : 0;
       // the strike's telegraph: neck low and out, then a jab; grazing: head to the grass
       const wind = b.mode === 'windup' ? Math.min(1, b.t / 0.45) : 0;
       neck.rotation.z = b.mode === 'graze' ? -1.6 + 0.2 * Math.sin(time * 3 + b.homeX) : b.mode === 'chase' ? -0.5 : -0.9 * wind - (b.mode === 'stun' ? 0.4 : 0);
-      neck.position.x = 0.3 + 0.15 * wind;
+      neck.position.x = neckX + reach * wind;
       bird.rotation.z = b.mode === 'stun' ? Math.sin(time * 10) * 0.15 : 0;
       stars.visible = b.stun > 0;
       stars.rotation.y = time * 6;
@@ -314,11 +366,24 @@ export function keeperMesh(): EnemyMesh {
     arm.rotation.z = -1.1;
     man.add(arm);
   }
-  man.add(torso, head, brim, crown);
-  stars.position.set(-0.2, 1.75, 0);
-  smoke.position.set(0.55, 1.0, 0);
+  const rig: ModelRig | null = modelRig('keeper_mower', { keeper: ['keeper', 'legs', 'boots', 'arms', 'head', 'brim', 'band'] });
+  if (rig) {
+    // the model is made at the drawn size; the man slumps about his seat
+    mower.clear();
+    man.clear();
+    adopt(mower, rig.parts.body);
+    adopt(man, rig.parts.keeper);
+    light.position.set(1.14, 0.58, 0);
+    mower.add(light);
+    stars.position.set(-0.27, 2.0, 0);
+    smoke.position.set(0.6, 1.0, 0);
+  } else {
+    man.add(torso, head, brim, crown);
+    stars.position.set(-0.2, 1.75, 0);
+    smoke.position.set(0.55, 1.0, 0);
+    group.scale.setScalar(1.15);
+  }
   group.add(mower, man, stars, smoke);
-  group.scale.setScalar(1.15);
   group.traverse(o => ((o as THREE.Mesh).castShadow = true));
   const mats = materialsOf(group).filter(m => !m.transparent);
   return {

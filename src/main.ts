@@ -19,6 +19,7 @@ import { arcadeTestCourse } from './game/holes/arcadeTest';
 import { seededStreams } from './game/rng';
 import { Session, clockRandom } from './game/session';
 import { manual, params, seeded, seedFrom } from './hook';
+import { loadModels } from './render/models';
 import { createHud } from './ui/hud';
 import { announceBuild } from './version';
 import { bindHud, bindSounds } from './view/hud';
@@ -149,5 +150,6 @@ installRobust(
   }),
 );
 announceBuild();
-world.boot();
+// the Sculta models (src/render/models.ts) first: the first hole's world is built with them
+void loadModels().then(() => world.boot());
 installGameHook(session, loop);

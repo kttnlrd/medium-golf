@@ -23,6 +23,7 @@ import { createTerrain } from '../world/terrain';
 import { createTrees, type Trees } from '../world/trees';
 import { createWater, type Water } from '../world/water';
 import { createRocks } from '../world/rocks';
+import { createScenery } from '../world/scenery';
 import { skyFor } from '../game/style';
 import type { Stage } from './scene';
 
@@ -37,7 +38,9 @@ export interface World {
   minimap: Minimap;
   slopeMesh: THREE.Mesh;
   /** The Badlands' rocks (scenery), or null. */
-  rocks: THREE.InstancedMesh | null;
+  rocks: THREE.Object3D | null;
+  /** The tee markers and bushes (Sculta models only), or null. */
+  scenery: THREE.Group | null;
   /** The loading's progress, 0 to 1. */
   readonly progress: number;
   /** Builds the first hole's world (at once in a manual run), then booted() and
@@ -68,7 +71,7 @@ export function createWorld(stage: Stage, session: Session, hud: Hud, opts: Worl
   let bake: Bake | null = null,
     progressNow = 0;
   // filled in by the load steps (and again for each hole)
-  const w = { water: null, rocks: null } as unknown as World;
+  const w = { water: null, rocks: null, scenery: null } as unknown as World;
 
   function progress(p: number): void {
     progressNow = p;
@@ -117,7 +120,9 @@ export function createWorld(stage: Stage, session: Session, hud: Hud, opts: Worl
         scene.add(w.slopeMesh);
         w.rocks = createRocks(course);
         if (w.rocks) scene.add(w.rocks);
-        built.push(...(w.water ? [w.water.mesh] : []), w.grass.group, w.flag.group, w.slopeMesh, ...(w.rocks ? [w.rocks] : []));
+        w.scenery = createScenery(course);
+        if (w.scenery) scene.add(w.scenery);
+        built.push(...(w.water ? [w.water.mesh] : []), w.grass.group, w.flag.group, w.slopeMesh, ...(w.rocks ? [w.rocks] : []), ...(w.scenery ? [w.scenery] : []));
         progress(0.85);
         return `yield`;
       },
@@ -155,7 +160,7 @@ export function createWorld(stage: Stage, session: Session, hud: Hud, opts: Worl
 
   /** Frees the hole's world: its meshes, materials, textures and render targets. */
   function dispose(): void {
-    for (const o of [w.terrain, w.grass.group, w.flag.group, w.slopeMesh, ...(w.water ? [w.water.mesh] : []), ...(w.rocks ? [w.rocks] : [])]) {
+    for (const o of [w.terrain, w.grass.group, w.flag.group, w.slopeMesh, ...(w.water ? [w.water.mesh] : []), ...(w.rocks ? [w.rocks] : []), ...(w.scenery ? [w.scenery] : [])]) {
       scene.remove(o);
       disposeObject(o);
     }
@@ -165,6 +170,7 @@ export function createWorld(stage: Stage, session: Session, hud: Hud, opts: Worl
     bake = null;
     w.water = null;
     w.rocks = null;
+    w.scenery = null;
   }
 
   // between holes: the hole card's loading bar while the next hole is built, then tee off

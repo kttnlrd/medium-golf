@@ -1,6 +1,7 @@
-// The hazards' meshes, built in code in the game's low-poly look (flat-shaded standard
-// materials, few sides): a red barrel, a trampoline, a sprinkler head, vans and their road,
-// a gust zone's ring. Each returns a group and how to show its entity's state.
+// The hazards' meshes: the Sculta models (src/render/models.ts: the barrel, the trampoline, the
+// sprinkler, the golf cars) or, with models off or missing, built in code in the game's low-poly
+// look (flat-shaded standard materials, few sides); the cars' road and a gust zone's ring are
+// always built in code. Each returns a group and how to show its entity's state.
 import * as THREE from 'three';
 import { CONFIG } from '../../config';
 import { barrelSpec } from '../../game/entities/barrel';
@@ -9,8 +10,11 @@ import { gustSpec } from '../../game/entities/gustZone';
 import { sprinklerSpec } from '../../game/entities/sprinkler';
 import { trampolineSpec } from '../../game/entities/trampoline';
 import type { HoleEntity } from '../../game/entities/types';
+import { modelGeometry, modelMaterial, modelRig } from '../../render/models';
 
 const C = CONFIG.arcade.hazards.car_road;
+/** The hazards' default sizes: the models are made at these and scaled to the entity's. */
+const HZ = CONFIG.arcade.hazards;
 
 const mat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, flatShading: true, ...extra });
 
@@ -25,18 +29,12 @@ type Ground = (x: number, z: number) => number;
 export function barrelMesh(e: HoleEntity, ground: Ground): EntityMesh {
   const spec = barrelSpec(e),
     group = new THREE.Group(),
-    body = new THREE.Mesh(new THREE.CylinderGeometry(spec.radius, spec.radius, spec.height, 10), mat('#c8321f')),
-    rimGeo = new THREE.CylinderGeometry(spec.radius * 1.04, spec.radius * 1.04, 0.07, 10),
-    rimMat = mat('#3b3b3b'),
-    lid = new THREE.Mesh(new THREE.CylinderGeometry(spec.radius * 0.96, spec.radius * 0.96, 0.02, 10), mat('#f2c21b'));
-  body.position.y = spec.height / 2;
-  for (const y of [0.18, 0.5, 0.82]) {
-    const rim = new THREE.Mesh(rimGeo, rimMat);
-    rim.position.y = spec.height * y;
-    group.add(rim);
-  }
-  lid.position.y = spec.height + 0.01;
-  group.add(body, lid);
+    model = modelGeometry('barrel');
+  if (model) {
+    const m = new THREE.Mesh(model, modelMaterial({ roughness: 0.6 }));
+    m.scale.set(spec.radius / HZ.barrel.radius, spec.height / HZ.barrel.height, spec.radius / HZ.barrel.radius);
+    group.add(m);
+  } else codeBarrel(group, spec);
   group.position.set(e.x, ground(e.x, e.z), e.z);
   group.rotation.y = -(e.rot ?? 0);
   group.traverse(o => ((o as THREE.Mesh).castShadow = true));
@@ -51,10 +49,46 @@ export function barrelMesh(e: HoleEntity, ground: Ground): EntityMesh {
   };
 }
 
+function codeBarrel(group: THREE.Group, spec: ReturnType<typeof barrelSpec>): void {
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(spec.radius, spec.radius, spec.height, 10), mat('#c8321f')),
+    rimGeo = new THREE.CylinderGeometry(spec.radius * 1.04, spec.radius * 1.04, 0.07, 10),
+    rimMat = mat('#3b3b3b'),
+    lid = new THREE.Mesh(new THREE.CylinderGeometry(spec.radius * 0.96, spec.radius * 0.96, 0.02, 10), mat('#f2c21b'));
+  body.position.y = spec.height / 2;
+  for (const y of [0.18, 0.5, 0.82]) {
+    const rim = new THREE.Mesh(rimGeo, rimMat);
+    rim.position.y = spec.height * y;
+    group.add(rim);
+  }
+  lid.position.y = spec.height + 0.01;
+  group.add(body, lid);
+}
+
 export function trampolineMesh(e: HoleEntity, ground: Ground): EntityMesh {
   const spec = trampolineSpec(e),
     group = new THREE.Group(),
-    pad = new THREE.Mesh(new THREE.CylinderGeometry(spec.radius * 0.92, spec.radius * 0.92, 0.05, 16), mat('#1d4fa8')),
+    rig = modelRig('trampoline', { mat: ['mat_', 'spot'] });
+  if (rig) {
+    // the model at the default size, scaled to the entity's; the mat dips about its pivot
+    const sx = spec.radius / HZ.trampoline.radius,
+      sy = spec.height / HZ.trampoline.height,
+      pad = rig.parts.mat,
+      rest = pad.position.y;
+    rig.root.scale.set(sx, sy, sx);
+    group.add(rig.root);
+    group.position.set(e.x, ground(e.x, e.z), e.z);
+    group.traverse(o => ((o as THREE.Mesh).castShadow = true));
+    return {
+      group,
+      update(s) {
+        const since = s.since as number,
+          wob = since < 0.8 ? Math.sin(since * 30) * Math.exp(-since * 6) : 0;
+        pad.position.y = rest - (0.12 * wob) / sy;
+        pad.scale.set(1 + 0.04 * wob, 1, 1 + 0.04 * wob);
+      },
+    };
+  }
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(spec.radius * 0.92, spec.radius * 0.92, 0.05, 16), mat('#1d4fa8')),
     ring = new THREE.Mesh(new THREE.TorusGeometry(spec.radius, 0.07, 5, 16), mat('#ff8a1f')),
     legGeo = new THREE.CylinderGeometry(0.04, 0.04, spec.height, 5),
     legMat = mat('#444444');
@@ -85,7 +119,25 @@ export function trampolineMesh(e: HoleEntity, ground: Ground): EntityMesh {
 export function sprinklerMesh(e: HoleEntity, ground: Ground): EntityMesh & { nozzle: THREE.Object3D } {
   const spec = sprinklerSpec(e),
     group = new THREE.Group(),
-    base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.12, 8), mat('#5a5a5a')),
+    rig = modelRig('sprinkler', { head: ['head', 'cap'] });
+  void spec;
+  if (rig) {
+    const head = rig.parts.head,
+      nozzle = new THREE.Object3D();
+    // the nozzle's tip (the model's, in the head's frame)
+    nozzle.position.set(0.27, 0.48, 0);
+    head.add(nozzle);
+    group.add(rig.root);
+    group.position.set(e.x, ground(e.x, e.z), e.z);
+    return {
+      group,
+      nozzle,
+      update(s) {
+        head.rotation.y = -(s.angle as number);
+      },
+    };
+  }
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.12, 8), mat('#5a5a5a')),
     head = new THREE.Group(),
     neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.25, 6), mat('#9aa3a8', { metalness: 0.4 })),
     nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.22, 6), mat('#e0b020'));
@@ -97,7 +149,6 @@ export function sprinklerMesh(e: HoleEntity, ground: Ground): EntityMesh & { noz
   group.add(base, head);
   group.position.set(e.x, ground(e.x, e.z), e.z);
   group.traverse(o => ((o as THREE.Mesh).castShadow = true));
-  void spec;
   return {
     group,
     nozzle,
@@ -156,6 +207,18 @@ export function carRoadMesh(e: HoleEntity, ground: Ground, cars: number): Entity
     tyre = mat('#1e1e1e'),
     vans: THREE.Group[] = [];
   for (let i = 0; i < cars; i++) {
+    // the Sculta golf car, painted per car and scaled to the footprint
+    const cart = modelGeometry('golf_cart', { recolor: { paint: VAN_COLOURS[i % VAN_COLOURS.length] } });
+    if (cart) {
+      const van = new THREE.Group(),
+        m = new THREE.Mesh(cart, modelMaterial({ roughness: 0.6 }));
+      m.scale.set(L / (C.halfLength * 2), spec.height / C.height, W / (C.halfWidth * 2));
+      m.castShadow = true;
+      van.add(m);
+      vans.push(van);
+      group.add(van);
+      continue;
+    }
     const van = new THREE.Group(),
       body = new THREE.Mesh(bodyGeo, mat(VAN_COLOURS[i % VAN_COLOURS.length])),
       front = new THREE.Mesh(glassGeo, glass),

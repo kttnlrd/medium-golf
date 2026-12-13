@@ -1,4 +1,5 @@
-// Trees: code-built pine and round trees (noise-wobbled cones and blobs, vertex colours),
+// Trees: the Sculta pines, round trees and specimen oak (src/render/models.ts), or with models
+// off or missing the code-built pine and round trees (noise-wobbled cones and blobs, vertex colours),
 // instanced near the camera and drawn as baked billboards further away; both sway in the wind.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -9,6 +10,7 @@ import { trackRenderTarget } from '../render/resources';
 import type { Course, Tree, XZ } from '../game/types';
 import { currentQuality } from '../render/quality';
 import { foliageFor } from '../game/style';
+import { hasModel, modelGeometry } from '../render/models';
 
 const F = CONFIG.forest;
 
@@ -109,6 +111,37 @@ function deadGeometry(rng: Rng): THREE.BufferGeometry {
   return mergeGeometries(parts.map(flatten));
 }
 
+/** A round tree at least this big (its scale) is a specimen tree: drawn as the oak. */
+const OAK_FROM = 1.8;
+
+/** Which trees each drawn variant takes, and its geometry. */
+function treeVariants(course: Course, rng: Rng, noise: NoiseFunction3D, leaf: string[] | null): { geo: THREE.BufferGeometry; trees: Tree[] }[] {
+  const out: { geo: THREE.BufferGeometry; trees: Tree[] }[] = [],
+    of = (kind: Tree['kind']) => course.trees.filter(t => t.kind === kind);
+  const names = [`tree_pine_a`, `tree_pine_b`, `tree_round_a`, `tree_round_b`, `tree_oak`];
+  if (names.every(hasModel)) {
+    // a course style's foliage over the palette's greens
+    const recolor = leaf ? { pine_a: leaf[0], pine_b: leaf[0], leaf_a: leaf[1], leaf_b: leaf[2] ?? leaf[1], leaf_c: leaf[2] ?? leaf[1] } : undefined,
+      // a tree's variant from where it stands, so it does not change with the list's order
+      pick = (t: Tree) => Math.floor(Math.abs(Math.sin(t.x * 12.9898 + t.z * 78.233)) * 43758.5453) % 2,
+      pines = of(`pine`),
+      rounds = of(`round`),
+      add = (name: string, trees: Tree[]) => {
+        if (trees.length) out.push({ geo: modelGeometry(name, { recolor })!, trees });
+      };
+    add(`tree_pine_a`, pines.filter(t => pick(t) === 0));
+    add(`tree_pine_b`, pines.filter(t => pick(t) === 1));
+    add(`tree_oak`, rounds.filter(t => t.s >= OAK_FROM));
+    add(`tree_round_a`, rounds.filter(t => t.s < OAK_FROM && pick(t) === 0));
+    add(`tree_round_b`, rounds.filter(t => t.s < OAK_FROM && pick(t) === 1));
+  } else {
+    out.push({ geo: pineGeometry(rng, noise, leaf?.[0]), trees: of(`pine`) });
+    out.push({ geo: roundGeometry(rng, noise, leaf ? [leaf[1], leaf[2] ?? leaf[1]] : undefined), trees: of(`round`) });
+  }
+  if (course.trees.some(t => t.kind === `dead`)) out.push({ geo: deadGeometry(rng), trees: of(`dead`) });
+  return out;
+}
+
 export interface SwayUniforms {
   uTime: { value: number };
   uWindDir: { value: THREE.Vector2 };
@@ -161,20 +194,18 @@ uniform vec2 uWindDir;`,
   // the hand-made trees' leaves, or the hole's style's; dead trees (built last, so the others'
   // random numbers stay as they were) only on a hole that has them
   const leaf = foliageFor(course.hole.style),
-    geometries: Partial<Record<Tree['kind'], THREE.BufferGeometry>> = {
-      pine: pineGeometry(rng, noise, leaf?.[0]),
-      round: roundGeometry(rng, noise, leaf ? [leaf[1], leaf[2] ?? leaf[1]] : undefined),
-    };
-  if (course.trees.some(t => t.kind === `dead`)) geometries.dead = deadGeometry(rng);
+    // the drawn variants: the Sculta trees (two pines, two round trees, the oak for the hole's
+    // specimen trees) when they are loaded, else the code-built pine and round tree; dead trees
+    // (built last, so the others' random numbers stay as they were) only on a hole with them
+    variants = treeVariants(course, rng, noise, leaf);
   const
     group = new THREE.Group(),
     q = new THREE.Quaternion(),
     scale = new THREE.Vector3(),
     at = new THREE.Vector3(),
     up = new THREE.Vector3(0, 1, 0),
-    kinds = (Object.entries(geometries) as [Tree['kind'], THREE.BufferGeometry][]).map(([kind, geo]) => {
-      const list = course.trees.filter((t: Tree) => t.kind === kind),
-        matrices = list.map(
+    kinds = variants.map(({ geo, trees: list }) => {
+      const matrices = list.map(
           (t, i) => (
             at.set(t.x, t.y - 0.1, t.z),
             q.setFromAxisAngle(up, t.rot),

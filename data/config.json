@@ -294,7 +294,8 @@
     "titleOrbitSpeed": 0.05
   },
   "render": {
-    "golferModel": "realistic",
+    "golferModel": "sculta",
+    "models": "sculta",
     "maxPixelRatio": 2,
     "minPixelRatioScale": 0.55,
     "slowFps": 45,

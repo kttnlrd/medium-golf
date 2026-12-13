@@ -4,6 +4,7 @@
 // normals left flat as they were), so no vertex upload a frame.
 import * as THREE from 'three';
 import type { Course, XZ } from '../game/types';
+import { modelGeometry, modelMaterial } from '../render/models';
 
 export interface Flag {
   group: THREE.Group;
@@ -19,17 +20,24 @@ export function createFlag(course: Course): Flag {
   group.position.set(pin.x, y, pin.z);
   // the cup: a unit hole and a pale rim round it, scaled to the cup radius (true size, not
   // grown with distance like the flag); the stick stands in its middle
+  // (the Sculta cup and flagstick, src/render/models.ts, or with models off the code-built ones)
   const cup = new THREE.Group(),
-    hole = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: `#111` })),
-    rim = new THREE.Mesh(new THREE.RingGeometry(1, 1.14, 32), new THREE.MeshBasicMaterial({ color: `#e9efe0` }));
-  hole.rotation.x = rim.rotation.x = -Math.PI / 2;
-  rim.position.y = 0.001;
-  cup.add(hole, rim);
+    cupGeo = modelGeometry(`cup_rim`);
+  if (cupGeo) cup.add(new THREE.Mesh(cupGeo, modelMaterial({ roughness: 0.7 })));
+  else {
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: `#111` })),
+      rim = new THREE.Mesh(new THREE.RingGeometry(1, 1.14, 32), new THREE.MeshBasicMaterial({ color: `#e9efe0` }));
+    hole.rotation.x = rim.rotation.x = -Math.PI / 2;
+    rim.position.y = 0.001;
+    cup.add(hole, rim);
+  }
   cup.position.y = 0.012;
   group.add(cup);
   let cupRadius = 0.054;
-  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.3, 6), new THREE.MeshLambertMaterial({ color: `#f4f4f4` }));
-  stick.position.y = 1.15;
+  const stickGeo = modelGeometry(`flagstick`),
+    stick = stickGeo ? new THREE.Mesh(stickGeo, modelMaterial({ roughness: 0.6 })) : new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.3, 6), new THREE.MeshLambertMaterial({ color: `#f4f4f4` }));
+  // the model's origin is its foot, the code-built stick's its middle
+  stick.position.y = stickGeo ? 0 : 1.15;
   stick.castShadow = true;
   group.add(stick);
   const clothGeo = new THREE.PlaneGeometry(0.6, 0.4, 8, 3).translate(0.3, 0, 0),

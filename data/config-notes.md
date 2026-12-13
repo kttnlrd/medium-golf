@@ -288,7 +288,8 @@ The golfer built in code (src/player/golfer.ts), posed with two-bone IK each fra
 - `camera.titleOrbitRadius`, `camera.titleOrbitHeight`, `camera.titleOrbitSpeed`: title screen orbit round the middle of the first hole's tee and pin.
 
 ## render
-- `render.golferModel`: `realistic` (the MakeHuman golfer with mocap clips, assets/golfer/) or `simple` (the golfer built in code; also shown while the model loads and if it fails).
+- `render.golferModel`: `sculta` (the stylised low-poly golfer: Sculta parts hung on the mocap rig of assets/golfer/, docs/sculta-models.md), `realistic` (the MakeHuman golfer with mocap clips, assets/golfer/) or `simple` (the golfer built in code; also shown while a model loads and if it fails). `?golfer=` overrides it for one visit.
+- `render.models`: `sculta` (the props, trees, rocks and creatures are the Sculta models in assets/models/, docs/sculta-models.md) or `procedural` (the code-built ones, also the fallback for a model that is missing or fails to load). `?models=` overrides it for one visit.
 - `render.maxPixelRatio`: device pixel ratio cap.
 - `render.minPixelRatioScale`: the lowest adaptive resolution scale.
 - `render.slowFps`, `render.fastFps`: frame rates that step resolution down or up.
