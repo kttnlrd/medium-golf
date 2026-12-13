@@ -5,8 +5,9 @@
 // makes and frees one) or walked from the scene.
 //
 // Per hole, the world builds (and disposeWorld in main.ts frees): the bake's three data textures;
-// the terrain mesh and its stake InstancedMesh; two tree InstancedMeshes, two billboard
-// InstancedMeshes and their two render targets; the grass layers' geometries and materials;
+// the terrain mesh and its stake InstancedMesh; a tree InstancedMesh, a billboard InstancedMesh
+// and its render target per kind of tree (two in code, up to five with the Sculta models); the
+// rocks, bushes and tee markers; the grass layers' geometries and materials;
 // the pond's mesh and shader material; the flag's five meshes; the slope arrows. The minimap
 // draws into 2D canvases (no GPU); the sounds' buffers are decoded once for the whole visit.
 import type * as THREE from 'three';

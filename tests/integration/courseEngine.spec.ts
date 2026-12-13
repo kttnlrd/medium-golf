@@ -41,9 +41,11 @@ test('holes 1-2-3-1-2-3: the resource counts come back to the same numbers each 
   console.log('resource counts per visit (holes 1 2 3 1 2 3):\n' + seen.map((c, i) => `  hole ${(i % 3) + 1}: ${JSON.stringify(c)}`).join('\n'));
 
   for (let i = 0; i < 3; i++) expect(seen[i + 3], `hole ${i + 1}, second visit`).toEqual(seen[i]);
-  // something was counted, and each hole frees its two billboard targets before the next makes two
+  // something was counted, and each hole frees its billboard targets (one per kind of tree: two
+  // in code, up to five with the Sculta models: two pines, two round trees, the oak) before the
+  // next makes its own
   expect(seen[0].geometries).toBeGreaterThan(10);
   expect(seen[0].textures).toBeGreaterThan(3);
-  for (const c of seen) expect(c.renderTargets).toBe(2);
+  for (const c of seen) expect(c.renderTargets).toBeGreaterThanOrEqual(2), expect(c.renderTargets).toBeLessThanOrEqual(5);
   expect(errors).toEqual([]);
 });
