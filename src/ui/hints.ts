@@ -18,7 +18,7 @@ export function hintState(flow: FlowState): HintState {
 
 const SEP = `  ·  `;
 
-export function keyHints(state: HintState, putting: boolean, oneStep: boolean, L: HintLabels = currentHintLabels()): string {
+export function keyHints(state: HintState, putting: boolean, oneStep: boolean, L: HintLabels = currentHintLabels(), medium = false): string {
   const s = L.swing;
   if (state === `flyover`) return [`${s} to skip the flyover`, `${L.mute} sound`].join(SEP);
   if (state === `walk`) return [`${s} or ${L.confirm} to skip the walk`, `${L.mute} sound`].join(SEP);
@@ -34,7 +34,9 @@ export function keyHints(state: HintState, putting: boolean, oneStep: boolean, L
       ? `Hold ${s} and release to putt`
       : `Hold ${s} for strength, release, tap ${s} for accuracy`;
   const aim = L.pad ? `${L.aim} to aim` : `${L.aim} or drag to aim`;
-  return [swing, aim, `${L.club} club`, ...(putting ? [`${L.view} putt view`] : []), `${L.mute} sound`].join(SEP);
+  // Medium Golf: the shot's shape and the flag aimed at
+  const extra = medium ? [...(putting ? [] : [`${L.shape} punch/flop`]), `${L.target} target flag`] : [];
+  return [swing, aim, `${L.club} club`, ...extra, ...(putting ? [`${L.view} putt view`] : []), `${L.mute} sound`].join(SEP);
 }
 
 /** The title card's line: the putts' part follows the chosen difficulty. */

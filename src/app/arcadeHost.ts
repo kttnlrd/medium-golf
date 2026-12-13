@@ -186,7 +186,7 @@ export function createArcadeHost(session: Session, hud: Hud, opts: ArcadeHostOpt
   // the title's choice: the run line and the run's facts (9 holes) show with Arcade
   const showFacts = () => {
     if (session.state !== `title`) return;
-    const holes = session.difficulty === `arcade` ? runHoles({ seed: session.arcade.seed }) : session.holes;
+    const holes = session.difficulty === `arcade` ? runHoles({ seed: session.arcade.seed }) : session.courseFor(session.difficulty);
     hud.courseFacts(
       holes.length,
       holes.reduce((s, h) => s + h.par, 0),

@@ -152,7 +152,7 @@ export function playMediumHole(seed: number, index: number, wanted: string, skil
       if (!s.putting) s.yaw += (gauss(rng) * skill.aim * Math.PI) / 180;
       if (log) {
         const p = s.ballPos;
-        log(`  ${s.stroke}: (${p.x.toFixed(1)}, ${p.z.toFixed(1)}) ${s.lie} -> ${s.targetFlag.id} ${s.distToPin().toFixed(1)} m (plays ${s.playsAsToPin().toFixed(0)}) ${s.club.id}${s.shape === `full` ? `` : `:${s.shape}`} power ${power.toFixed(2)}`);
+        log(`  ${s.stroke}: (${p.x.toFixed(1)}, ${p.z.toFixed(1)}) ${s.lie} -> ${s.targetFlag.id} ${s.distToPin().toFixed(1)} m (plays ${s.playsAsToPin().toFixed(0)}) ${s.club.id}${s.shape === `full` ? `` : `:${s.shape}`} power ${power.toFixed(2)}${s.putting ? `` : (() => { const r = s.preview!.runShot(p, s.clubKey, Math.min(1.05, power), 0, s.lie, s.yaw); return ` pred (${r.rest.x.toFixed(1)}, ${r.rest.z.toFixed(1)}) land (${r.land?.x.toFixed(1)}, ${r.land?.z.toFixed(1)})`; })()}`);
       }
       swingTo(Math.max(0.035, Math.min(1.05, power)), gauss(rng) * skill.tap);
     }
@@ -178,10 +178,11 @@ export interface FlagStats {
 }
 
 /** Goes for each flag of each hole `n` times (seeds 1..n) and counts. */
-export function flagSweep(n: number, skill: BotSkill = COMPETENT, policy: BotPolicy = `caddie`): FlagStats[] {
+export function flagSweep(n: number, skill: BotSkill = COMPETENT, policy: BotPolicy = `caddie`, only?: string): FlagStats[] {
   const out: FlagStats[] = [];
   MEDIUM_HOLES.forEach((hole, index) => {
     for (const flag of hole.flags ?? []) {
+      if (only && flag.id !== only) continue;
       const st: FlagStats = { hole: hole.number, flag: flag.id, tier: flag.tier, target: flag.target, tries: n, made: 0, sunk: 0, elsewhere: 0, meanStrokes: 0, stuck: 0 };
       let strokes = 0;
       for (let seed = 1; seed <= n; seed++) {

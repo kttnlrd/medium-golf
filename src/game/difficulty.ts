@@ -50,7 +50,7 @@ export function playRules(difficulty: Difficulty): PlayRules {
     scaledPutt: p.scaledPutt,
     puttPowerRate: p.puttPowerRate,
     puttAccuracy: p.puttAccuracy,
-    gimmeRadius: p.gimme ? CONFIG.putting.gimmeRadius : 0,
+    gimmeRadius: typeof p.gimme === `number` ? p.gimme : p.gimme ? CONFIG.putting.gimmeRadius : 0,
     lies: p.lies as LieOverrides,
     surfaces: p.surfaces as SurfaceOverrides,
   };

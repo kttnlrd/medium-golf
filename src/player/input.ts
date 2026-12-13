@@ -50,6 +50,9 @@ export interface InputActions {
   toBall?(): void;
   /** Arcade: I (pad RT): the bag opens or closes. */
   inventory?(): void;
+  /** Medium Golf: the next shot shape, the next flag aimed at. */
+  shotShape?(): void;
+  targetFlag?(): void;
   /** Arcade's menus: an action while the draft, the shop or the run's end is open (true: taken). */
   menu?(action: import('../input/bindings').Action, once: boolean): boolean;
 }
@@ -179,7 +182,7 @@ export function bindInput(canvas: HTMLCanvasElement, hud: Hud, act: InputActions
     pad.releaseAll();
   });
   document.getElementById(`play`)!.addEventListener(`click`, act.start);
-  for (const d of [`casual`, `real`, `arcade`] as const) document.getElementById(`diff-${d}`)?.addEventListener(`click`, () => act.setDifficulty(d));
+  for (const d of [`medium`, `casual`, `real`, `arcade`] as const) document.getElementById(`diff-${d}`)?.addEventListener(`click`, () => act.setDifficulty(d));
   document.getElementById(`replay`)!.addEventListener(`click`, act.start);
   document.getElementById(`sc-watch`)!.addEventListener(`click`, act.replay);
 

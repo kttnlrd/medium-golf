@@ -23,7 +23,10 @@ export type Action =
   | 'moveRight'
   | 'run'
   | 'toBall'
-  | 'inventory';
+  | 'inventory'
+  // Medium Golf: the shot's shape (full, punch, flop) and the flag aimed at
+  | 'shotShape'
+  | 'targetFlag';
 
 /** The actions in the order the controls panel lists them, with their names. */
 export const ACTIONS: readonly { id: Action; name: string; note?: string }[] = [
@@ -45,6 +48,8 @@ export const ACTIONS: readonly { id: Action; name: string; note?: string }[] = [
   { id: `run`, name: `Run`, note: `hold, Arcade` },
   { id: `toBall`, name: `To ball`, note: `Arcade` },
   { id: `inventory`, name: `Bag`, note: `Arcade` },
+  { id: `shotShape`, name: `Shot shape`, note: `Medium Golf: full, punch, flop` },
+  { id: `targetFlag`, name: `Target flag`, note: `Medium Golf` },
 ];
 
 /** A gamepad button by its standard-mapping name (Xbox layout). */
@@ -83,6 +88,8 @@ export function defaultBindings(): Bindings {
     run: { key: [`ShiftLeft`, `ShiftRight`], pad: [`LS`] },
     toBall: { key: [`KeyT`], pad: [`LB`] },
     inventory: { key: [`KeyI`], pad: [`RT`] },
+    shotShape: { key: [`KeyF`], pad: [`LT`] },
+    targetFlag: { key: [`KeyG`], pad: [`RS`] },
   };
 }
 
@@ -168,6 +175,9 @@ export interface HintLabels {
   run: string;
   toBall: string;
   inventory: string;
+  /** Medium Golf: the shot shape and target flag keys. */
+  shape: string;
+  target: string;
 }
 
 /** Two labels as one ("D-pad ←" and "D-pad →" read "D-pad ← →"). */
@@ -197,6 +207,8 @@ export function hintLabels(b: Bindings, pad: boolean): HintLabels {
     run: first(`run`),
     toBall: first(`toBall`),
     inventory: first(`inventory`),
+    shape: first(`shotShape`),
+    target: first(`targetFlag`),
   };
 }
 

@@ -98,7 +98,7 @@ export function createPlayView(stage: Stage, session: Session, world: World): Pl
       st = session.stance,
       w = session.walk,
       p = session.shownBall,
-      pin = session.hole.pin,
+      pin = session.pin,
       meter = session.meter;
     cupVec.set(pin.x, session.course.heightAt(pin.x, pin.z), pin.z);
     return {
@@ -309,6 +309,7 @@ export function createPlayView(stage: Stage, session: Session, world: World): Pl
       spread: aiming ? pv.spread : null,
       land: aiming ? pv.land : null,
       version: aiming ? ctl.version : -1,
+      target: session.targetIndex,
     });
     // the camera: the flyover on the game's clock, the aim at address, the putting view
     if (state === `flyover`) rig.t = session.fly.t;

@@ -77,6 +77,8 @@ export function bindControls(canvas: HTMLCanvasElement, hud: Hud, hudView: HudVi
     ball: () => session.cycleBall(),
     toBall: () => session.toBall(),
     inventory: () => window.dispatchEvent(new Event(`golf:inventory`)),
+    shotShape: () => session.cycleShape(),
+    targetFlag: () => session.cycleTarget(),
     menu: (a, once) => session.menuOpen && (once ? session.menuAction(a) : true),
   });
   hud.setMuted(sound.muted);

@@ -38,6 +38,9 @@ const ACC = CONFIG.accuracy;
 /** The title's one line for Arcade (under the chooser while it is picked). */
 export const ARCADE_PITCH = `9 wild holes: walk the course, grab pickups, fight geese and gophers, build your bag`;
 
+/** The title's line for Medium Golf's fun test. */
+export const MEDIUM_PITCH = `3 hilly holes, 3 flags each: sink any flag to end the hole, beat its target for the prize`;
+
 export interface Hud {
   show(on: boolean): void;
   /** `plays`: the distance as it plays (elevation counted), shown when it differs from `dist`. */
@@ -349,16 +352,19 @@ export function createHud(): Hud {
     },
     setDifficulty(d) {
       $(`diff-casual`).setAttribute(`aria-pressed`, String(d === `casual`));
+      document.getElementById(`diff-medium`)?.setAttribute(`aria-pressed`, String(d === `medium`));
       $(`diff-real`).setAttribute(`aria-pressed`, String(d === `real`));
       document.getElementById(`diff-arcade`)?.setAttribute(`aria-pressed`, String(d === `arcade`));
       setText(
         $(`diff-note`),
-        d === `casual` ? `Big cup, gimmes, one-press putts` : d === `real` ? `Real cup, no gimmes, accuracy tap on putts` : ARCADE_PITCH,
+        d === `casual` ? `Big cup, gimmes, one-press putts` : d === `real` ? `Real cup, no gimmes, accuracy tap on putts` : d === `medium` ? MEDIUM_PITCH : ARCADE_PITCH,
       );
       document.body.dataset.difficulty = d;
       // the card's line over the name: the course, or Arcade's generated run
       const cap = document.getElementById(`title-cap`);
-      if (cap) setText(cap, d === `arcade` ? `Arcade · nine new holes` : `The Three Holes`);
+      if (cap) setText(cap, d === `arcade` ? `Arcade · nine new holes` : d === `medium` ? `Fun test` : `The Three Holes`);
+      const name = document.getElementById(`title-name`);
+      if (name) setText(name, d === `medium` ? `Medium Golf` : `Golf`);
       lastCasual = d !== `real`;
       keyLines();
     },
