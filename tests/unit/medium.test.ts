@@ -192,10 +192,13 @@ describe('the fun test holes', () => {
       expect(new Set(hole.flags!.map(x => x.tier)).size).toBe(3);
       expect(hole.par).toBeGreaterThanOrEqual(2);
       expect(hole.par).toBeLessThanOrEqual(4);
-      // the hazard budget (design 4.3): 1 per 15 m of the Home flag's length + 1 a bonus flag
+      // dense, within the hazard budget (design 3.3): 1 per 15 m of the Home flag's length + 1
+      // a bonus flag; a dangerous one (the car road) counts 2
       const len = Math.hypot(hole.pin.x - hole.tee.x, hole.pin.z - hole.tee.z),
-        hazards = (hole.entities ?? []).length + hole.bunkers.length + (hole.water ? 1 : 0);
-      expect(hazards, f).toBeGreaterThanOrEqual(Math.floor(len / 15) + 2 - 3);
+        budget = Math.floor(len / 15) + hole.flags!.length - 1,
+        hazards = (hole.entities ?? []).reduce((n, e) => n + (e.type === 'car_road' ? 2 : 1), 0);
+      expect(hazards, f).toBeLessThanOrEqual(budget);
+      expect(hazards, f).toBeGreaterThanOrEqual(budget - 1);
     }
   });
   it('the validator refuses flags too close together, and a bonus flag without its green', () => {

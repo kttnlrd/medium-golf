@@ -55,7 +55,9 @@
       "x": 0,
       "z": -70,
       "params": { "radius": 14, "strength": 9, "period": 9, "phase": 2 }
-    }
+    },
+    { "id": "barrel-3", "type": "barrel", "x": 31, "z": -61 },
+    { "id": "sprinkler-2", "type": "sprinkler", "x": -9, "z": -30 }
   ],
   "flags": [
     {

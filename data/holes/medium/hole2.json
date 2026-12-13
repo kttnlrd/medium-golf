@@ -70,7 +70,10 @@
       "x": 30,
       "z": -60,
       "params": { "radius": 16, "strength": 10, "period": 10, "phase": 4 }
-    }
+    },
+    { "id": "barrel-3", "type": "barrel", "x": 61, "z": -121 },
+    { "id": "sprinkler-2", "type": "sprinkler", "x": -8, "z": -104 },
+    { "id": "tramp-2", "type": "trampoline", "x": 40, "z": -108 }
   ],
   "flags": [
     {

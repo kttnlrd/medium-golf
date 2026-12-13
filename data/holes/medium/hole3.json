@@ -39,7 +39,15 @@
   "entities": [
     { "id": "tramp-1", "type": "trampoline", "x": 1, "z": -65 },
     { "id": "barrel-1", "type": "barrel", "x": 17, "z": -56 },
-    { "id": "sprinkler-1", "type": "sprinkler", "x": -12, "z": -34 }
+    { "id": "sprinkler-1", "type": "sprinkler", "x": -12, "z": -34 },
+    { "id": "barrel-2", "type": "barrel", "x": -14, "z": -58 },
+    {
+      "id": "gust-1",
+      "type": "gust_zone",
+      "x": 0,
+      "z": -26,
+      "params": { "radius": 9, "strength": 7, "period": 8, "phase": 1 }
+    }
   ],
   "flags": [
     {
@@ -53,7 +61,7 @@
       "id": "blue",
       "tier": "blue",
       "pin": { "x": 22, "z": -48 },
-      "green": { "x": 22, "z": -48, "rx": 5.5, "rz": 5 },
+      "green": { "x": 22, "z": -48, "rx": 4.3, "rz": 4.1 },
       "target": 2,
       "prize": { "kind": "coins", "amount": 8, "label": "8 coins" }
     },
@@ -62,7 +70,7 @@
       "tier": "gold",
       "pin": { "x": 1, "z": -74 },
       "green": { "x": 1, "z": -74, "rx": 4.4, "rz": 4 },
-      "target": 2,
+      "target": 3,
       "prize": { "kind": "draft", "label": "Rare draft" }
     }
   ]

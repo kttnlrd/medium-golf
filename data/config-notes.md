@@ -14,7 +14,7 @@ Every value was lifted unchanged from the original minified build (`prototypes/g
 ## difficulty
 Chosen on the title card, kept in localStorage. Real is the original build's rules (the golden tests check it); Casual is the forgiving game.
 - `difficulty.default`: the difficulty before the player picks one (`casual`).
-- `difficulty.firstVisit`: the difficulty the title opens on for a first visit, nothing kept (`arcade`, so new players see the run first; an automated browser, `navigator.webdriver`, keeps `default` unless the page has `?firstrun=1`).
+- `difficulty.firstVisit`: the difficulty the title opens on for a first visit, nothing kept (`medium`, Medium Golf's fun test for M0; it was `arcade`; an automated browser, `navigator.webdriver`, keeps `default` unless the page has `?firstrun=1`).
 - `difficulty.storageKey`: the localStorage key the choice is kept under (the last choice is kept and the title opens on it next time).
 - `difficulty.tipKey`: the localStorage key that records the Arcade first-run tip was seen (`src/ui/firstTip.ts`), so it shows once.
 - `difficulty.casual.cupRadius`: the casual cup's radius (0.16 m, about 3x the real 0.054 m); physics and the drawn cup both use it.
@@ -32,6 +32,7 @@ Chosen on the title card, kept in localStorage. Real is the original build's rul
 - `difficulty.real.puttPowerRate`: 0.75, the original fill rate (the same as `meter.powerRate`).
 - `difficulty.real.cupRadius`: the real cup (0.054 m, as `cup.radius`).
 - `difficulty.real.captureSpeed`: null: the real cup keeps the original rule (`cup.captureSpeed` scaled by the radius).
+- `difficulty.medium`: Medium Golf's fun test: Casual's cup, putts and feel, with `gimme` a number: the gimme reach in metres (1 m; `true` is `putting.gimmeRadius`).
 
 ## sim
 - `sim.substepsPerSecond`: fixed physics rate (1/240 s substep).
@@ -139,7 +140,7 @@ For each surface, `speed` and `spin` multiply the ball speed and spin of a shot 
 - `accuracy.goodMaxMiss`: the most miss a Good strike gives.
 - `accuracy.missRange`: miss growth past Good.
 - `accuracy.maxMiss`: miss cap.
-- `accuracy.clubFactor`: per-club scale on the miss.
+- `accuracy.clubFactor`: per-club scale on the miss (the Medium Golf clubs too: `stub` … `lob`).
 - `accuracy.lieFactor`: per-lie scale on the miss.
 
 ## putting
@@ -503,3 +504,15 @@ Arcade's enemies and combat (`src/game/enemies/`, `docs/enemies.md`, branch arc/
 - `coins`: paid when each kind is beaten (by a club or a boom ball).
 - `plover`, `gopher`, `goose`, `groundskeeper`: each kind's numbers (hp, speeds, ranges, telegraph and cooldown times); see the header of its file in `src/game/enemies/`.
 - `sounds`: `falloffM` and each sound's gain.
+
+## medium
+Medium Golf's fun test (M0; `src/game/medium.ts`, `design/medium-golf-design.md`).
+- `title`, `tagline`: the title card's words.
+- `clubs`: the bag, 110 m down to 20 m (design 3.2), each `{ id, name, carry, ballSpeed, launchDeg, backspinRpm, shapes }`; `shapes.punch` (low, about 80 % of the carry, 0.6× the launch and spin, it runs) and `shapes.flop` (high, about 75 %, 1.5× the launch, 1.25× the spin, it stops) each `{ carry, ballSpeed, launchDeg, backspinRpm }`. The ball speeds were fitted with BallSim on flat fairway, full power, no wind, so each carry lands within 2 m (tests/unit/medium.test.ts). The putter has no shapes.
+- `clubScale`: the smaller clubs' look (shaft, head; not used in M0).
+- `grit`: the stroke bank (design 2.2): `start` 8, `max` 12, `under` (+1 a hole under a flag's target), `ace` (+2 a hole-in-one); a stroke over the target costs 1.
+- `pickUpOver`: a hole is picked up at the Home target + this (4).
+- `flagMinApart`, `padMinAcross`, `cupPadEdge`, `hazardCupClear`, `fairwaySlopeMax`, `par`: the flag holes' validator rules (docs/course-format.md, Rules, `flags`).
+- `tiers`: each flag tier's `name`, `cloth` and `ink` colours (the 3D flag, the caddie card, the minimap).
+- `homeCoins`: the Home flag's coins: `base` 3, `perUnder` +2 a stroke under.
+- `toastSeconds`: how long the prize toast shows.
