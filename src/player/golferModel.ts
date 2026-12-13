@@ -1,5 +1,7 @@
 // The realistic golfer: a MakeHuman character (CC0) in golf clothes, animated with CMU golf
-// motion capture (assets/golfer/golfer.glb; how it is built: docs/golfer-art.md). The view
+// motion capture (assets/golfer/golfer.glb; how it is built: docs/golfer-art.md). The stylised
+// golfer (render.golferModel 'sculta') is the same rig and motion with the character's meshes
+// hidden and the Sculta model's rigid parts hung on its bones (golferParts.ts). The view
 // drives it each game step from the session (play.ts builds a GolferFrame); it never changes
 // the game. Its mixer moves only on the game's fixed step, and the clip times are worked out
 // from the session's own clocks: the backswing is scrubbed by the meter's power, the
@@ -15,6 +17,8 @@ import glbUrl from '../../assets/golfer/golfer.glb?url';
 import META from '../../assets/golfer/golfer.json';
 import { CONFIG } from '../config';
 import type { FlowState } from '../game/flow';
+import { dressGolfer, modelClub } from './golferParts';
+import { modelGeometry, modelMaterial } from '../render/models';
 
 const POSE = CONFIG.swingPose;
 const FLOW = CONFIG.flow;
@@ -143,6 +147,9 @@ export interface GolferModel {
   pickup(): void;
 }
 
+/** The clubs he holds: the woods, irons, wedges (pw, sw) and the putter. */
+type ClubKind = 'iron' | 'wood' | 'wedge' | 'putter';
+
 type Mode = 'address' | 'back' | 'down' | 'through' | 'idle' | 'walk' | 'place' | 'toCup' | 'pickUp' | 'roam' | 'attack';
 
 interface Track {
@@ -154,15 +161,19 @@ interface Track {
 
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** Loads the GLB (inlined in the single-file build) and builds the golfer. */
-export async function loadGolferModel(): Promise<GolferModel> {
+/** The golfer's look: the MakeHuman character, or the Sculta parts on its rig. */
+export type GolferStyle = 'realistic' | 'sculta';
+
+/** Loads the GLB (inlined in the single-file build) and builds the golfer. The Sculta style
+ * needs the models loaded (src/render/models.ts); without them it throws. */
+export async function loadGolferModel(style: GolferStyle = `realistic`): Promise<GolferModel> {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.loadAsync(glbUrl);
-  return buildGolferModel(gltf.scene, gltf.animations);
+  return buildGolferModel(gltf.scene, gltf.animations, style);
 }
 
-function buildGolferModel(scene: THREE.Group, animations: THREE.AnimationClip[]): GolferModel {
+function buildGolferModel(scene: THREE.Group, animations: THREE.AnimationClip[], style: GolferStyle): GolferModel {
   const root = new THREE.Group();
   root.name = `golferModel`;
   // yaw last: the lean and the stagger's wobble are about his own axes
@@ -286,15 +297,36 @@ function buildGolferModel(scene: THREE.Group, animations: THREE.AnimationClip[])
     for (const c of g.children) c.castShadow = true;
     return g;
   }
-  const clubs = { iron: buildClub(`address`, L, `iron`), wood: buildClub(`address`, L, `wood`), putter: buildClub(`putt_address`, LP, `putter`) };
+  let clubs: Record<ClubKind, THREE.Object3D>;
+  if (style === `sculta`) {
+    // the Sculta clubs (driver for the woods, wedge for the pitching and sand wedges)
+    const m = modelMaterial({ roughness: 0.5 }),
+      at = clubFrame(`address`),
+      putt = clubFrame(`putt_address`),
+      made = {
+        iron: modelClub(`club_iron`, L, at, m),
+        wood: modelClub(`club_driver`, L, at, m),
+        wedge: modelClub(`club_wedge`, L, at, m),
+        putter: modelClub(`club_putter`, LP, putt, m),
+      };
+    if (Object.values(made).some(c => !c)) throw new Error(`golfer: the Sculta clubs are not loaded`);
+    clubs = made as Record<ClubKind, THREE.Object3D>;
+    materials.push(m);
+  } else {
+    const iron = buildClub(`address`, L, `iron`);
+    clubs = { iron, wood: buildClub(`address`, L, `wood`), wedge: iron.clone(), putter: buildClub(`putt_address`, LP, `putter`) };
+  }
   for (const c of Object.values(clubs)) c.visible = false;
   // the club bone's frame is the same on both hands: the carried club is the same mesh
-  const carried = { iron: clubs.iron.clone(), wood: clubs.wood.clone(), putter: clubs.putter.clone() };
+  const carried = { iron: clubs.iron.clone(), wood: clubs.wood.clone(), wedge: clubs.wedge.clone(), putter: clubs.putter.clone() };
   for (const c of Object.values(clubs)) clubR.add(c);
   for (const c of Object.values(carried)) clubL.add(c);
   // the ball in his hand: at the trail fist (the free club bone's grip end, a grip's end along)
   const shaftR = clubFrame(`address`).shaft;
-  const handBall = new THREE.Mesh(new THREE.SphereGeometry(0.0214, 12, 8), ballMat);
+  // (the Sculta ball for the stylised golfer: its origin is its ground contact)
+  const ballGeo = style === `sculta` ? modelGeometry(`golf_ball`, { origin: { x: 0, y: 0.02135, z: 0 } }) : null,
+    handBall = ballGeo ? new THREE.Mesh(ballGeo, modelMaterial({ roughness: 0.4 })) : new THREE.Mesh(new THREE.SphereGeometry(0.0214, 12, 8), ballMat);
+  if (ballGeo) materials.push(handBall.material as THREE.MeshStandardMaterial);
   handBall.position.copy(shaftR).multiplyScalar(META.club.club.gripEnd);
   handBall.visible = false;
   clubR.add(handBall);
@@ -302,6 +334,14 @@ function buildGolferModel(scene: THREE.Group, animations: THREE.AnimationClip[])
   // ---- the head's look: its forward in its own frame, from the rest pose -------------------
   pose([[`idle`, 0, 1]]);
   root.updateMatrixWorld(true);
+  // the stylised golfer: the Sculta parts on the bones, the character's meshes hidden
+  if (style === `sculta`) {
+    const partsMat = dressGolfer(scene, root);
+    if (!partsMat) throw new Error(`golfer: the Sculta golfer is not loaded`);
+    materials.push(partsMat);
+    for (const l of lods) l.removeFromParent();
+    lods.length = 0;
+  }
   const headFwd = new THREE.Vector3(1, 0, 0).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()).invert());
 
   // ---- state -------------------------------------------------------------------------------
@@ -315,7 +355,7 @@ function buildGolferModel(scene: THREE.Group, animations: THREE.AnimationClip[])
     shownYaw = NaN,
     lookW = 0,
     glance = 0,
-    clubKind: 'iron' | 'wood' | 'putter' = `iron`,
+    clubKind: ClubKind = `iron`,
     holdsBall = false;
   const placeAfter = { clip: `address` as ClipName };
   let lean = 0,
@@ -479,7 +519,7 @@ function buildGolferModel(scene: THREE.Group, animations: THREE.AnimationClip[])
 
   function update(dt: number, f: GolferFrame): void {
     modeTime += dt;
-    const kind = f.putting ? `putter` : f.club === `driver` || f.club === `3w` ? `wood` : `iron`;
+    const kind: ClubKind = f.putting ? `putter` : f.club === `driver` || f.club === `3w` ? `wood` : f.club === `pw` || f.club === `sw` ? `wedge` : `iron`;
     clubKind = kind;
     switch (mode) {
       case `address`:
@@ -637,7 +677,7 @@ function buildGolferModel(scene: THREE.Group, animations: THREE.AnimationClip[])
     root.rotation.x = st > 0 ? 0.4 * st * Math.sin((1 - st) * 18) : 0;
     const main = prev && w < 0.5 ? prev.clip : cur.clip,
       inTrail = AT_BALL.has(main);
-    for (const k of [`iron`, `wood`, `putter`] as const) {
+    for (const k of [`iron`, `wood`, `wedge`, `putter`] as const) {
       clubs[k].visible = inTrail && k === clubKind;
       carried[k].visible = !inTrail && k === clubKind;
     }
@@ -706,6 +746,7 @@ function buildGolferModel(scene: THREE.Group, animations: THREE.AnimationClip[])
       }
     },
     setLod(level) {
+      // (the stylised golfer has one look)
       lods.forEach((m, i) => (m.visible = i === Math.min(level, lods.length - 1)));
     },
     chest(out) {

@@ -73,7 +73,7 @@ async function savedRun(page: Page, balls: string[]): Promise<string[]> {
     };
     localStorage.setItem('golf.save', JSON.stringify({ version: 2, round: null, best: [], stats: {}, run: { run, phase: 'play', scores: Array(9).fill(null), at: null, savedAt: 1 }, meta: { runs: 0 } }));
   }, balls);
-  const errors = await openManual(page, 'seed=3');
+  const errors = await openManual(page, 'golfer=realistic&seed=3');
   await realistic(page);
   await page.evaluate(() => window.game!.click('continue-run'));
   await stepUntil(page, ['flyover', 'address']);
@@ -84,7 +84,7 @@ async function savedRun(page: Page, balls: string[]): Promise<string[]> {
 
 test('merge-2: the title card', async ({ page }) => {
   test.setTimeout(180_000);
-  const errors = await openManual(page, 'mode=arcade&seed=3');
+  const errors = await openManual(page, 'golfer=realistic&mode=arcade&seed=3');
   await realistic(page);
   await step(page, 30);
   await shot(page, 'title-card', 1);
@@ -93,7 +93,7 @@ test('merge-2: the title card', async ({ page }) => {
 
 test('merge-2: roaming, a pickup, the goose fight (the realistic golfer)', async ({ page }) => {
   test.setTimeout(420_000);
-  const errors = await openManual(page, 'mode=arcade&hole=test4&seed=5');
+  const errors = await openManual(page, 'golfer=realistic&mode=arcade&hole=test4&seed=5');
   await realistic(page);
   await press(page, 'Enter');
   await stepUntil(page, ['flyover']);
@@ -181,7 +181,7 @@ test('merge-2: a pickup collected, a boom ball blast', async ({ page }) => {
 
 test('merge-2: the groundskeeper mowing a Badlands boss hole', async ({ page }) => {
   test.setTimeout(300_000);
-  const errors = await openManual(page, 'mode=arcade&gen=11&hole=9&seed=11');
+  const errors = await openManual(page, 'golfer=realistic&mode=arcade&gen=11&hole=9&seed=11');
   await realistic(page);
   await press(page, 'Enter');
   await stepUntil(page, ['flyover', 'address']);

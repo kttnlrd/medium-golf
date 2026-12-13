@@ -9,7 +9,8 @@ import { BALL_RADIUS } from '../game/ball';
 import type { FlowState } from '../game/flow';
 import type { Session } from '../game/session';
 import { createGolfer, type Golfer } from '../player/golfer';
-import { type GolferFrame, type GolferModel, loadGolferModel } from '../player/golferModel';
+import { type GolferFrame, type GolferModel, type GolferStyle, loadGolferModel } from '../player/golferModel';
+import { hasModel, whenModelsLoaded } from '../render/models';
 import { currentQuality } from '../render/quality';
 import { attackPhase, attackWind, poseCombat } from './enemies/attackPose';
 import { createBallSprite, createDots, createLandingRing } from '../world/markers';
@@ -45,24 +46,31 @@ export function createPlayView(stage: Stage, session: Session, world: World): Pl
   stage.onResize(h => {
     for (const d of [carryDots, spreadDots, ...sideDots]) d.setViewport(h);
   });
-  // the golfer: the realistic model (render.golferModel 'realistic', once its GLB is loaded),
-  // else the simple one built in code (also while loading, and if the model fails to load)
+  // the golfer: the stylised one (render.golferModel 'sculta': the Sculta parts on the realistic
+  // golfer's rig, once the models and its GLB are loaded; the realistic one if the models are
+  // off), the realistic model ('realistic'), else the simple one built in code (also while
+  // loading, and if the model fails to load)
   const golfer = createGolfer();
   scene.add(golfer.root);
   let model: GolferModel | null = null;
   const tellGolfer = (v: string) => {
     if (typeof document !== `undefined`) document.body.dataset.golfer = v;
   };
-  // ?golfer=simple|realistic in the address overrides the config (checks, comparisons)
+  // ?golfer=simple|realistic|sculta in the address overrides the config (checks, comparisons)
   const golferKind = (typeof location === `undefined` ? null : new URLSearchParams(location.search).get(`golfer`)) ?? R.golferModel;
-  if (golferKind === `realistic`) {
+  if (golferKind === `realistic` || golferKind === `sculta`) {
     tellGolfer(`loading`);
-    loadGolferModel().then(
-      m => {
+    whenModelsLoaded()
+      .then(() => {
+        const style: GolferStyle = golferKind === `sculta` && hasModel(`golfer`) ? `sculta` : `realistic`;
+        return loadGolferModel(style).then(m => ({ m, style }));
+      })
+      .then(
+      ({ m, style }) => {
         model = m;
         scene.add(m.root);
         golfer.root.visible = false;
-        tellGolfer(`realistic`);
+        tellGolfer(style);
       },
       (e: unknown) => {
         console.warn(`golfer model: ${String(e)}; the simple golfer stands in`);
@@ -322,11 +330,26 @@ export function createPlayView(stage: Stage, session: Session, world: World): Pl
       const c = model!.clip;
       document.body.dataset.golferClip = `${c.name} ${c.time.toFixed(3)}`;
     }
+    // <body data-shotcam="x,y,z,tx,ty,tz"> (checks' screenshots only): the camera at a world
+    // point looking at another, after the rig (the Sculta models' close-ups in the course); with
+    // a leading "g," each y is a height over the ground there
+    const shotSpec = document.body.dataset.shotcam ?? ``,
+      overGround = shotSpec.startsWith(`g,`),
+      shot = shotSpec ? shotSpec.replace(/^g,/, ``).split(`,`).map(Number) : undefined;
+    if (overGround && shot?.length === 6) {
+      shot[1] += session.course.heightAt(shot[0], shot[2]);
+      shot[4] += session.course.heightAt(shot[3], shot[5]);
+    }
+    if (shot?.length === 6 && shot.every(Number.isFinite)) {
+      camera.position.set(shot[0], shot[1], shot[2]);
+      camera.lookAt(shot[3], shot[4], shot[5]);
+    }
     // the golfer fades when the camera is close behind him (the putting view), so the line
     // and the hole show through
     const near = golferCam ? Infinity : camera.position.distanceTo((model ?? golfer).chest(chestVec));
     (model ?? golfer).setOpacity(CAM.golferFadeMin + (1 - CAM.golferFadeMin) * THREE.MathUtils.smoothstep(near, CAM.golferFadeNear, CAM.golferFadeFar));
-    stage.followSun(p);
+    // the sun's shadow box on the ball (on the shot camera's target in a close-up)
+    stage.followSun(shot?.length === 6 && shot.every(Number.isFinite) ? { x: shot[3], y: shot[4], z: shot[5] } : p);
     tracer.update(time);
   }
 
