@@ -576,6 +576,9 @@ export interface BallSimOptions {
   surfaceAt?: SurfaceFn;
   /** The cup; captureSpeed (m/s over its centre) overrides the real cup's scaled rule. */
   cup?: XZ & { radius?: number; captureSpeed?: number };
+  /** Medium Golf: more cups (the bonus flags', each with its flagstick), the same size as
+   * `cup`. Any of them can take the ball: each substep the nearest is the one in play. */
+  moreCups?: XZ[];
   wind?: Partial<XZ>;
   obstacles?: Tree[];
   random?: () => number;
@@ -621,6 +624,10 @@ export class BallSim {
   heightAt: HeightFn;
   surfaceAt: SurfaceFn;
   cup: (XZ & { radius: number; captureSpeed?: number }) | null;
+  /** Every cup on the hole (`cup` first; Medium Golf's bonus flags after it), and which is in
+   * play now (the nearest to the ball; the one it dropped into once holed). */
+  cups: (XZ & { radius: number; captureSpeed?: number })[] = [];
+  cupIndex = 0;
   wind: XZ;
   position: XYZ = { x: 0, y: 0, z: 0 };
   velocity: XYZ = { x: 0, y: 0, z: 0 };
@@ -659,7 +666,7 @@ export class BallSim {
   private _lips: BunkerLip[] = [];
   private _rocks: Rock[] = [];
 
-  constructor({ heightAt, surfaceAt, cup, wind, obstacles, random, waterY, waterAt, surfaces, flagstick, bunkerLips, rocks }: BallSimOptions = {}) {
+  constructor({ heightAt, surfaceAt, cup, moreCups, wind, obstacles, random, waterY, waterAt, surfaces, flagstick, bunkerLips, rocks }: BallSimOptions = {}) {
     if (surfaces && Object.keys(surfaces).length) {
       const merged: Record<string, SurfacePhysics> = { ...SURFACES };
       for (const [k, o] of Object.entries(surfaces)) merged[k] = { ...merged[k], ...o };
@@ -668,6 +675,7 @@ export class BallSim {
     this.heightAt = heightAt || (() => 0);
     this.surfaceAt = surfaceAt || (() => 'fairway');
     this.cup = cup ? { x: cup.x, z: cup.z, radius: cup.radius ?? CUP_RADIUS, captureSpeed: cup.captureSpeed } : null;
+    if (this.cup) this.cups = [this.cup, ...(moreCups ?? []).map(c => ({ x: c.x, z: c.z, radius: this.cup!.radius, captureSpeed: this.cup!.captureSpeed }))];
     this.wind = { x: wind?.x ?? 0, z: wind?.z ?? 0 };
     this.random = random || Math.random;
     if (waterY !== undefined && waterAt) {
@@ -735,6 +743,29 @@ export class BallSim {
     return this._stick;
   }
 
+  /** Medium Golf: the cup nearest the ball becomes the one in play (its flagstick with it). The
+   * cups stand far apart (15 m or more), so the switch only ever happens well away from any. */
+  _nearestCup(): void {
+    const cups = this.cups;
+    if (cups.length < 2) return;
+    const p = this.position;
+    let best = 0,
+      bd = Infinity;
+    for (let i = 0; i < cups.length; i++) {
+      const d = (cups[i].x - p.x) ** 2 + (cups[i].z - p.z) ** 2;
+      if (d < bd) ((bd = d), (best = i));
+    }
+    if (best === this.cupIndex && this.cup === cups[best]) return;
+    this.cupIndex = best;
+    this.cup = cups[best];
+    if (this._stick) {
+      this._stick.x = this.cup.x;
+      this._stick.z = this.cup.z;
+      this._stick.y = this.heightAt(this.cup.x, this.cup.z);
+    }
+    this._overCup = this._cupDistance() < this.cup.radius;
+  }
+
   /** Puts the ball at rest on the ground at (x, z) (a non-finite coordinate keeps the old one). */
   place(x: number, z: number): void {
     if (!Number.isFinite(x)) x = Number.isFinite(this.position.x) ? this.position.x : 0;
@@ -748,6 +779,7 @@ export class BallSim {
     this.lastSafe = { x, z };
     this.lost = false;
     this._acc = 0;
+    this._nearestCup();
   }
 
   setObstacles(trees: Tree[]): void {
@@ -825,6 +857,7 @@ export class BallSim {
           gx = p.x,
           gy = p.y,
           gz = p.z;
+        if (this.cups.length > 1) this._nearestCup();
         if (this.phase === 'roll') this._rollSubstep(SUBSTEP);
         else this._airSubstep(SUBSTEP);
         this._guard(gx, gy, gz);
@@ -1141,7 +1174,9 @@ export class BallSim {
    * water, surfaces and stick, the same state and track, its own vectors. */
   clone(): BallSim {
     const c = new BallSim({ heightAt: this.heightAt, surfaceAt: this.surfaceAt, random: this.random });
-    c.cup = this.cup ? { ...this.cup } : null;
+    c.cups = this.cups.map(k => ({ ...k }));
+    c.cupIndex = this.cupIndex;
+    c.cup = this.cup ? (c.cups[this.cupIndex] ?? { ...this.cup }) : null;
     c.wind = { ...this.wind };
     c.obstacles = this.obstacles;
     c._trees = this._trees;

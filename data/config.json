@@ -3,7 +3,7 @@
   "cup": { "radius": 0.054, "captureSpeed": 1.63 },
   "difficulty": {
     "default": "casual",
-    "firstVisit": "arcade",
+    "firstVisit": "medium",
     "storageKey": "golf.difficulty",
     "tipKey": "golf.arcadeTip",
     "casual": { "cupRadius": 0.16, "captureSpeed": 2.4, "scaledPutt": true, "puttPowerRate": 0.45, "puttAccuracy": false, "gimme": true,
@@ -17,6 +17,10 @@
     "arcade": { "cupRadius": 0.16, "captureSpeed": 2.4, "scaledPutt": true, "puttPowerRate": 0.45, "puttAccuracy": false, "gimme": true,
       "lies": { "rough": { "speed": 0.92, "spin": 0.7 } },
       "surfaces": { "fairway": { "rollDecel": 1 } }
+    },
+    "medium": { "cupRadius": 0.16, "captureSpeed": 2.4, "scaledPutt": true, "puttPowerRate": 0.45, "puttAccuracy": false, "gimme": true,
+      "lies": { "rough": { "speed": 0.92, "spin": 0.7 } },
+      "surfaces": {}
     }
   },
   "sim": {
@@ -112,7 +116,7 @@
     "goodMaxMiss": 0.22,
     "missRange": 0.33,
     "maxMiss": 0.6,
-    "clubFactor": { "driver": 1, "3w": 0.95, "5i": 0.8, "7i": 0.72, "9i": 0.62, "pw": 0.55, "sw": 0.5, "putter": 0.35 },
+    "clubFactor": { "driver": 1, "3w": 0.95, "5i": 0.8, "7i": 0.72, "9i": 0.62, "pw": 0.55, "sw": 0.5, "putter": 0.35, "stub": 1, "spoon": 0.95, "m4i": 0.8, "m6i": 0.72, "m8i": 0.62, "pitch": 0.55, "lob": 0.5 },
     "lieFactor": { "tee": 1, "fairway": 1, "green": 1, "rough": 1.25, "bunker": 1.45 }
   },
   "meter": { "maxPower": 1.1, "powerRate": 0.75, "accuracySweep": 1.4, "minPower": 0.03, "dots": 11 },
@@ -758,5 +762,43 @@
       "stripeFast": 0.7, "stripeSlow": 1.35, "hitRadius": 1.7, "knock": 5, "reachExtra": 1, "inset": 4
     },
     "sounds": { "falloffM": 25, "hit": 0.5, "whiff": 0.25, "plover": 0.22, "goose": 0.3, "gopher": 0.25, "mower": 0.12, "defeat": 0.35 }
+  },
+  "medium": {
+    "title": "Medium Golf",
+    "tagline": "fun test",
+    "clubs": [
+      { "id": "stub", "name": "Stub Driver", "carry": 110, "ballSpeed": 42.48, "launchDeg": 13, "backspinRpm": 2800,
+        "punch": { "carry": 88, "ballSpeed": 47.01, "launchDeg": 7.8, "backspinRpm": 1680 }, "flop": { "carry": 83, "ballSpeed": 35.19, "launchDeg": 19.5, "backspinRpm": 3500 } },
+      { "id": "spoon", "name": "Spoon", "carry": 95, "ballSpeed": 38.29, "launchDeg": 16, "backspinRpm": 3800,
+        "punch": { "carry": 76, "ballSpeed": 39.02, "launchDeg": 9.6, "backspinRpm": 2280 }, "flop": { "carry": 71, "ballSpeed": 32.33, "launchDeg": 24, "backspinRpm": 4750 } },
+      { "id": "m4i", "name": "4 Iron", "carry": 80, "ballSpeed": 34.83, "launchDeg": 19, "backspinRpm": 5200,
+        "punch": { "carry": 64, "ballSpeed": 34.14, "launchDeg": 11.4, "backspinRpm": 3120 }, "flop": { "carry": 60, "ballSpeed": 29.37, "launchDeg": 28.5, "backspinRpm": 6500 } },
+      { "id": "m6i", "name": "6 Iron", "carry": 65, "ballSpeed": 31.02, "launchDeg": 23, "backspinRpm": 6600,
+        "punch": { "carry": 52, "ballSpeed": 30.37, "launchDeg": 13.8, "backspinRpm": 3960 }, "flop": { "carry": 49, "ballSpeed": 25.76, "launchDeg": 34.5, "backspinRpm": 8250 } },
+      { "id": "m8i", "name": "8 Iron", "carry": 50, "ballSpeed": 26.22, "launchDeg": 29, "backspinRpm": 7800,
+        "punch": { "carry": 40, "ballSpeed": 25.64, "launchDeg": 17.4, "backspinRpm": 4680 }, "flop": { "carry": 38, "ballSpeed": 22.3, "launchDeg": 43.5, "backspinRpm": 9750 } },
+      { "id": "pitch", "name": "Pitch", "carry": 35, "ballSpeed": 20.68, "launchDeg": 38, "backspinRpm": 8600,
+        "punch": { "carry": 28, "ballSpeed": 19.71, "launchDeg": 22.8, "backspinRpm": 5160 }, "flop": { "carry": 26, "ballSpeed": 21.16, "launchDeg": 57, "backspinRpm": 10750 } },
+      { "id": "lob", "name": "Lob", "carry": 20, "ballSpeed": 15.81, "launchDeg": 52, "backspinRpm": 9000,
+        "punch": { "carry": 16, "ballSpeed": 13.5, "launchDeg": 31.2, "backspinRpm": 5400 }, "flop": { "carry": 15, "ballSpeed": 20.48, "launchDeg": 68, "backspinRpm": 11250 } },
+      { "id": "putter", "name": "Putter", "carry": 0, "ballSpeed": 0, "launchDeg": 0, "backspinRpm": 0, "punch": null, "flop": null }
+    ],
+    "clubScale": { "shaft": 0.8, "head": 0.75 },
+    "grit": { "start": 8, "max": 12, "under": 1, "ace": 2 },
+    "pickUpOver": 4,
+    "flagMinApart": 15,
+    "padMinAcross": 8,
+    "cupPadEdge": 3,
+    "hazardCupClear": 2.5,
+    "fairwaySlopeMax": 0.6,
+    "par": { "2": [40, 75], "3": [70, 130], "4": [120, 180] },
+    "tiers": {
+      "home": { "name": "Home", "cloth": "#f4f1e8", "ink": "#1d3a2a" },
+      "blue": { "name": "Blue", "cloth": "#2f6fd6", "ink": "#ffffff" },
+      "purple": { "name": "Purple", "cloth": "#8a3fc4", "ink": "#ffffff" },
+      "gold": { "name": "Gold", "cloth": "#e7b427", "ink": "#3a2a00" }
+    },
+    "homeCoins": { "base": 3, "perUnder": 2 },
+    "toastSeconds": 3.2
   }
 }

@@ -112,7 +112,15 @@ export function buildCourse(hole: Hole): Course {
     ux = (hole.pin.x - approach.x) / approachLen,
     uz = (hole.pin.z - approach.z) / approachLen,
     greenTop = hole.water ? Math.max(greenHeight, waterY + T.bankHeight + T.bankRise) : greenHeight,
-    greenSlope = hole.greenSlope;
+    greenSlope = hole.greenSlope,
+    // Medium Golf: the bonus flags' green pads, each a level putting surface at the ground's
+    // height under its middle (none on any other hole, which so builds exactly as before)
+    pads = (hole.flags ?? []).filter(f => f.green).map(f => ({ flagId: f.id, green: f.green!, dist: ellipseDistFn(f.green!), y: baseHeight(f.green!.x, f.green!.z) + T.greenRaise })),
+    padDist = (x: number, z: number): number => {
+      let d = Infinity;
+      for (const p of pads) d = Math.min(d, p.dist(x, z));
+      return d;
+    };
 
   function heightAt(x: number, z: number): number {
     let h = baseHeight(x, z);
@@ -124,6 +132,11 @@ export function buildCourse(hole: Hole): Course {
     const greenD = greenDist(x, z),
       greenPlane = greenHeight - T.greenSlopeZ * (z - green.z) + T.greenSlopeX * (x - green.x);
     h = lerp(h, greenPlane, 1 - smoothstep(T.greenBlendStart, T.greenBlendEnd, greenD));
+    // a bonus flag's pad: the ground eased to its level round it
+    for (const p of pads) {
+      const d = p.dist(x, z);
+      if (d < T.greenBlendEnd) h = lerp(h, p.y, 1 - smoothstep(T.greenBlendStart, T.greenBlendEnd, d));
+    }
     for (const bunkerDist of bunkerDists) {
       const d = bunkerDist(x, z);
       h -= T.bunkerDepth * (1 - smoothstep(T.bunkerBlendStart, T.bunkerBlendEnd, d));
@@ -143,6 +156,14 @@ export function buildCourse(hole: Hole): Course {
       const back = (x - green.x) * ux + (z - green.z) * uz,
         side = (x - green.x) * -uz + (z - green.z) * ux;
       h = lerp(h, greenTop + greenSlope.back * back + greenSlope.side * side, w);
+    }
+    // a pad's putting surface: level, laid last (bunkers keep their dip round it)
+    for (const p of pads) {
+      const d = p.dist(x, z);
+      if (d >= T.greenFlatEnd) continue;
+      let pw = 1 - smoothstep(T.greenFlatStart, T.greenFlatEnd, d);
+      for (const bunkerDist of bunkerDists) pw *= smoothstep(T.bunkerBlendEnd, T.greenBunkerEnd, bunkerDist(x, z));
+      if (pw > 0) h = lerp(h, p.y, pw);
     }
     return h;
   }
@@ -169,7 +190,7 @@ export function buildCourse(hole: Hole): Course {
   /** The putting surface: inside the green's outline, clear of the pond's bank and of any
    * bunker's lip (where the plane gives way to the ground). */
   function onGreen(x: number, z: number): boolean {
-    if (greenDist(x, z) >= 1 || waterDist(x, z) < T.greenWaterEnd) return false;
+    if ((greenDist(x, z) >= 1 && !(pads.length && padDist(x, z) < 1)) || waterDist(x, z) < T.greenWaterEnd) return false;
     for (const bunkerDist of bunkerDists) if (bunkerDist(x, z) < T.greenBunkerEnd) return false;
     return true;
   }
@@ -233,6 +254,7 @@ export function buildCourse(hole: Hole): Course {
       if (
         corridorDist(x, z) < hole.fairway.halfWidth + F.fairwayClearance ||
         ellipseDist(green, x, z) < F.greenClearance ||
+        (pads.length > 0 && pads.some(p => ellipseDist(p.green, x, z) < F.greenClearance)) ||
         pondDist(x, z) < F.waterClearance ||
         Math.hypot(x - hole.tee.x, z - hole.tee.z) < F.teeClearance ||
         (thinRight && x > F.thinRightX && z > hole.pin.z - F.thinBehindPin && rand() < F.thinChance)
@@ -250,6 +272,7 @@ export function buildCourse(hole: Hole): Course {
         if (
           polylineDist(hole.fairway.points, x, z) < hole.fairway.halfWidth + F.clusterFairwayClearance ||
           ellipseDist(green, x, z) < F.greenClearance ||
+          (pads.length > 0 && pads.some(p => ellipseDist(p.green, x, z) < F.greenClearance)) ||
           pondDist(x, z) < F.waterClearance ||
           hole.bunkers.some(e => ellipseDist(e, x, z) < F.clusterBunkerClearance) ||
           trees.some(t => Math.hypot(t.x - x, t.z - z) < F.clusterSpacing * (c.s ?? 1))
@@ -305,6 +328,7 @@ export function buildCourse(hole: Hole): Course {
       if (
         corridorDist(x, z) < hole.fairway.halfWidth + 12 ||
         ellipseDist(green, x, z) < 2.5 ||
+        (pads.length > 0 && pads.some(p => ellipseDist(p.green, x, z) < 2.5)) ||
         (hole.water && ellipseDist(hole.water, x, z) < 1.8) ||
         hole.bunkers.some(e => ellipseDist(e, x, z) < 1.6) ||
         trees.some(t => Math.hypot(t.x - x, t.z - z) < 2)
@@ -327,5 +351,6 @@ export function buildCourse(hole: Hole): Course {
     seed: hole.seed,
     bunkerLips: bunkerLips(hole.bunkers),
     greenWeight: (x, z) => greenWeight(x, z, greenDist(x, z), waterDist(x, z)),
+    ...(pads.length ? { pads: pads.map(p => ({ flagId: p.flagId, green: p.green, y: p.y })) } : {}),
   };
 }

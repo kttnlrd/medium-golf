@@ -56,6 +56,8 @@ export function createPreview(course: Course, wind: XZ, opts: PreviewOptions = {
       heightAt: course.heightAt,
       surfaceAt: course.surfaceAt,
       cup: { x: pin.x, z: pin.z, radius: cup.radius, captureSpeed: cup.captureSpeed },
+      // Medium Golf: the bonus flags' cups take the ball too
+      moreCups: (course.hole.flags ?? []).filter(f => f.tier !== 'home').map(f => f.pin),
       wind,
       waterY: course.waterY,
       waterAt: course.waterAt,
