@@ -1,6 +1,6 @@
 {
   "note": "Headless Chromium with SwiftShader (software WebGL on the CPU). Frame times are NOT representative of real GPUs: compare tiers and commits on the same machine only. Draw calls and triangles are exact.",
-  "date": "2026-12-08T10:30:43.795Z",
+  "date": "2026-12-19T10:55:26.608Z",
   "viewport": {
     "width": 1280,
     "height": 720
@@ -9,145 +9,145 @@
   "tiers": {
     "low": {
       "title": {
-        "frames": 31,
-        "seconds": 3.02,
-        "fps": 10.3,
-        "frameMs": {
-          "mean": 97.31,
-          "p50": 100,
-          "p95": 116.6,
-          "max": 116.7
-        },
-        "drawCalls": {
-          "mean": 52,
-          "max": 52
-        },
-        "triangles": {
-          "mean": 250389,
-          "max": 251635
-        },
-        "geometries": 52,
-        "textures": 6,
-        "programs": 17,
-        "pixelRatio": 1
-      },
-      "address": {
-        "frames": 21,
-        "seconds": 4.07,
+        "frames": 16,
+        "seconds": 3.1,
         "fps": 5.2,
         "frameMs": {
-          "mean": 193.64,
+          "mean": 193.74,
           "p50": 199.9,
-          "p95": 200.1,
+          "p95": 216.7,
           "max": 216.7
         },
         "drawCalls": {
+          "mean": 54,
+          "max": 54
+        },
+        "triangles": {
+          "mean": 335720,
+          "max": 336592
+        },
+        "geometries": 55,
+        "textures": 10,
+        "programs": 22,
+        "pixelRatio": 1
+      },
+      "address": {
+        "frames": 19,
+        "seconds": 4.13,
+        "fps": 4.6,
+        "frameMs": {
+          "mean": 217.54,
+          "p50": 216.6,
+          "p95": 250.1,
+          "max": 250.1
+        },
+        "drawCalls": {
           "mean": 52,
           "max": 52
         },
         "triangles": {
-          "mean": 332320,
-          "max": 332320
+          "mean": 363381,
+          "max": 363381
         },
-        "geometries": 52,
-        "textures": 6,
-        "programs": 17,
+        "geometries": 58,
+        "textures": 10,
+        "programs": 22,
         "pixelRatio": 1
       }
     },
     "medium": {
       "title": {
-        "frames": 19,
-        "seconds": 3.07,
-        "fps": 6.2,
+        "frames": 10,
+        "seconds": 3.3,
+        "fps": 3,
         "frameMs": {
-          "mean": 161.4,
-          "p50": 166.6,
-          "p95": 183.3,
-          "max": 183.3
+          "mean": 329.99,
+          "p50": 333.3,
+          "p95": 350,
+          "max": 350
         },
         "drawCalls": {
-          "mean": 61,
-          "max": 61
+          "mean": 75,
+          "max": 75
         },
         "triangles": {
-          "mean": 296534,
-          "max": 297722
+          "mean": 452523,
+          "max": 455000
         },
-        "geometries": 52,
-        "textures": 8,
-        "programs": 19,
+        "geometries": 55,
+        "textures": 12,
+        "programs": 24,
         "pixelRatio": 1
       },
       "address": {
-        "frames": 11,
-        "seconds": 4.13,
-        "fps": 2.7,
+        "frames": 10,
+        "seconds": 4.05,
+        "fps": 2.5,
         "frameMs": {
-          "mean": 375.74,
-          "p50": 383.3,
-          "p95": 383.4,
-          "max": 383.4
+          "mean": 404.98,
+          "p50": 400,
+          "p95": 433.3,
+          "max": 433.3
         },
         "drawCalls": {
-          "mean": 86,
-          "max": 86
+          "mean": 78,
+          "max": 78
         },
         "triangles": {
-          "mean": 491139,
-          "max": 491139
+          "mean": 524768,
+          "max": 524768
         },
-        "geometries": 52,
-        "textures": 8,
-        "programs": 19,
+        "geometries": 58,
+        "textures": 12,
+        "programs": 24,
         "pixelRatio": 1
       }
     },
     "high": {
       "title": {
-        "frames": 8,
-        "seconds": 3.4,
-        "fps": 2.4,
+        "frames": 4,
+        "seconds": 3.07,
+        "fps": 1.3,
         "frameMs": {
-          "mean": 424.99,
-          "p50": 433.3,
-          "p95": 433.3,
-          "max": 433.3
+          "mean": 766.63,
+          "p50": 766.7,
+          "p95": 783.3,
+          "max": 783.3
         },
         "drawCalls": {
-          "mean": 61,
-          "max": 61
+          "mean": 75,
+          "max": 75
         },
         "triangles": {
-          "mean": 532578,
-          "max": 537422
+          "mean": 841140,
+          "max": 848558
         },
-        "geometries": 52,
-        "textures": 8,
-        "programs": 19,
+        "geometries": 55,
+        "textures": 12,
+        "programs": 24,
         "pixelRatio": 1
       },
       "address": {
         "frames": 5,
-        "seconds": 4.33,
+        "seconds": 4.2,
         "fps": 1.2,
         "frameMs": {
-          "mean": 866.64,
-          "p50": 866.6,
-          "p95": 866.7,
-          "max": 866.7
+          "mean": 839.94,
+          "p50": 833.4,
+          "p95": 883.3,
+          "max": 883.3
         },
         "drawCalls": {
-          "mean": 86,
-          "max": 86
+          "mean": 78,
+          "max": 78
         },
         "triangles": {
-          "mean": 908074,
-          "max": 908074
+          "mean": 934564,
+          "max": 934564
         },
-        "geometries": 52,
-        "textures": 8,
-        "programs": 19,
+        "geometries": 58,
+        "textures": 12,
+        "programs": 24,
         "pixelRatio": 1
       }
     }

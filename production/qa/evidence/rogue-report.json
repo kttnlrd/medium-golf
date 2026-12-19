@@ -1,0 +1,63 @@
+{
+ "seeds": 16,
+ "holes": 18,
+ "secs": 1614.2061376,
+ "runs": 16,
+ "meanSurvived": 16.94,
+ "medianSurvived": 18,
+ "reachedCap": 0.94,
+ "perHole": [
+  {
+   "hole": 1,
+   "par": 4,
+   "plays": 91,
+   "meanStrokes": 3.23,
+   "meanNet": 2.95,
+   "parOrBetter": 0.98,
+   "targetsPerHole": 0.01,
+   "waterPerHole": 0.02
+  },
+  {
+   "hole": 2,
+   "par": 4,
+   "plays": 91,
+   "meanStrokes": 4.02,
+   "meanNet": 3.49,
+   "parOrBetter": 0.87,
+   "targetsPerHole": 0.14,
+   "waterPerHole": 0.23
+  },
+  {
+   "hole": 3,
+   "par": 2,
+   "plays": 90,
+   "meanStrokes": 2.19,
+   "meanNet": 1.9,
+   "parOrBetter": 0.9,
+   "targetsPerHole": 0,
+   "waterPerHole": 0.01
+  }
+ ],
+ "wedgesBroken": 0,
+ "wedgeCurve": [
+  91,
+  81,
+  78,
+  72,
+  64,
+  61,
+  55,
+  49,
+  45,
+  56,
+  62,
+  78,
+  75,
+  70,
+  67,
+  60,
+  53,
+  50
+ ],
+ "stuck": 0
+}
