@@ -1,6 +1,6 @@
 {
   "number": 1,
-  "par": 4,
+  "par": 3,
   "notes": "Tiered Cake, par 3, about 90 m uphill: three terraces rising to the big Home green on the top tier. Blue sits on the middle tier out right past a sprinkler; Gold on a tiny perch above the top tier, behind two barrels.",
   "seed": 4101,
   "tee": { "x": 0, "z": 0 },
@@ -67,7 +67,7 @@
       "id": "home",
       "tier": "home",
       "pin": { "x": 2, "z": -90 },
-      "target": 4,
+      "target": 3,
       "prize": { "kind": "none", "label": "Par" }
     },
     {

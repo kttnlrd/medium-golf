@@ -38,3 +38,7 @@ list.
 `ROGUE_SEEDS`, `ROGUE_HOLES`) and writes `production/qa/evidence/rogue-report.md`:
 holes survived, each hole's par-or-better rate, the wedge's wear hole by hole.
 `tests/unit/rogueBot.test.ts` keeps loose bounds on it in the unit suite.
+
+Hole 1 is a par 3 at about 100 m (two wedges and a putt): the tightest par on the course, so a
+run cannot bank strokes cheaply there. With it at par 4 the bot banked a cushion every lap and
+94% of runs lasted 18 holes (19 Dec 2026).

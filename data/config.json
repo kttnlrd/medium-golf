@@ -790,7 +790,7 @@
     "cupPadEdge": 3,
     "hazardCupClear": 2.5,
     "fairwaySlopeMax": 0.6,
-    "par": { "2": [40, 75], "3": [70, 130], "4": [85, 180] },
+    "par": { "2": [40, 75], "3": [70, 130], "4": [120, 180] },
     "tiers": {
       "home": { "name": "Home", "cloth": "#f4f1e8", "ink": "#1d3a2a" },
       "blue": { "name": "Blue", "cloth": "#2f6fd6", "ink": "#ffffff" },

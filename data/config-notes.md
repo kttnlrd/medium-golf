@@ -513,6 +513,6 @@ Medium Golf (`src/game/medium.ts`, `src/game/rogue.ts`, `docs/roguelike.md`).
 - `clubScale`: the smaller clubs' look (shaft, head; not used in M0).
 - `rogue`: the roguelike run (docs/roguelike.md): `offers` (power-ups on the card), `wear` (durability lost a swing, more for a mishit or from sand), `newClubAt` (New Club is always offered at or under this), `sprayDeg` (a worn-out club's widest spray), `doublePower` (Double Power's ball-speed factor: 1.5 carries a full wedge about twice as far, tests/unit/rogueSession.test.ts), `magnet` (Magnet Hole's cup radius and capture-speed factors), `roughPerLap` and `minRough` (each lap's rough), `targets` (`count`, disc `radius` and `height`, clearances from the tee, the cups, each other and the shore, and `reach`: within this of the tee or the fairway's line, with no tree across the line).
 - `pickUpOver`: a hole is picked up at the Home target + this (4).
-- `flagMinApart`, `padMinAcross`, `cupPadEdge`, `hazardCupClear`, `fairwaySlopeMax`, `par`: the flag holes' validator rules (`par`: each par's length range in metres, for the wedge bag; the ranges overlap and the designer picks) (docs/course-format.md, Rules, `flags`).
+- `flagMinApart`, `padMinAcross`, `cupPadEdge`, `hazardCupClear`, `fairwaySlopeMax`, `par`: the flag holes' validator rules (`par`: each par's length range in metres) (docs/course-format.md, Rules, `flags`).
 - `tiers`: each flag tier's `name`, `cloth` and `ink` colours (the 3D flag, the caddie card, the minimap).
 - `toastSeconds`: how long the prize toast shows.
