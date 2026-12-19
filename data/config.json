@@ -786,6 +786,16 @@
     ],
     "clubScale": { "shaft": 0.8, "head": 0.75 },
     "grit": { "start": 8, "max": 12, "under": 1, "ace": 2 },
+    "rogue": {
+      "offers": 3,
+      "wear": { "swing": 7, "mishit": 6, "bunker": 3 },
+      "sprayDeg": 14,
+      "doublePower": 1.42,
+      "magnet": { "radius": 2.5, "captureSpeed": 2 },
+      "roughPerLap": 3,
+      "minRough": 4,
+      "targets": { "count": 3, "radius": 1.5, "height": 2.4, "teeClear": 14, "cupClear": 7, "apart": 12, "shoreClear": 2 }
+    },
     "pickUpOver": 4,
     "flagMinApart": 15,
     "padMinAcross": 8,

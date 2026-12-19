@@ -39,6 +39,18 @@ export function snapshot(s: Session): Record<string, unknown> {
     ...(s.rules.difficulty === `arcade` ? walkSnapshot(s, r) : {}),
     // Medium Golf: the flags, the one aimed at, the shot's shape, grit, coins, prizes, the
     // last flag sunk
+    // Medium Golf's run: its score, bag, power-ups, the pick on offer, the hole's targets
+    ...(s.rogue
+      ? {
+          rogue: {
+            ...s.rogue,
+            bag: s.rogue.bag.map(c => ({ ...c })),
+            toPar: s.rogue.strokes - s.rogue.par,
+            clubs: s.clubs.map(c => c.id),
+            targets: s.targets.map(t => ({ x: r(t.x), y: r(t.y), z: r(t.z), r: t.r })),
+          },
+        }
+      : {}),
     ...(s.medium
       ? {
           medium: {

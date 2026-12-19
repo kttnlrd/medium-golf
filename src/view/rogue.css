@@ -1,0 +1,92 @@
+/* Medium Golf's roguelike run (view/rogue.ts): the run's strip and the scorecard's pick. */
+#rogue-strip {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  white-space: nowrap;
+  margin-top: 28px;
+}
+#rogue-strip.hidden,
+#rogue-strip .hidden {
+  display: none;
+}
+#rogue-strip .rg-score {
+  font-size: 16px;
+}
+#rogue-strip .rg-chip {
+  background: #1f2a55;
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 12px;
+  margin-right: 4px;
+}
+#rogue-strip .rg-wear {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#rogue-strip .rg-bar {
+  width: 64px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  display: inline-block;
+}
+#rogue-strip .rg-bar i {
+  display: block;
+  height: 100%;
+  background: #1ab85c;
+}
+#rogue-strip .rg-wear[data-state='worn'] .rg-bar i {
+  background: #f0a81e;
+}
+#rogue-strip .rg-wear[data-state='bad'] .rg-bar i {
+  background: #ff2a38;
+}
+#sc-rogue {
+  margin: 10px 0 4px;
+}
+#sc-rogue .rg-run {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+#sc-rogue .rg-over {
+  color: #c8102e;
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+#sc-rogue .rg-offers {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+#sc-rogue .rg-offer {
+  flex: 1 1 150px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #1f2a55;
+  background: #fff8e6;
+  color: #1f2a55;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: inherit;
+}
+#sc-rogue .rg-offer:hover,
+#sc-rogue .rg-offer:focus-visible {
+  background: #ffe9a8;
+}
+#sc-rogue .rg-offer span {
+  font-size: 13px;
+  font-weight: 400;
+}

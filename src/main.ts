@@ -32,6 +32,7 @@ import { createRoamView } from './view/roam';
 import { createRoamUi } from './ui/roam';
 import { createEnemyView } from './view/enemies';
 import { bindMediumHud } from './view/medium';
+import { bindRogue } from './view/rogue';
 
 // ---- The game ---------------------------------------------------------------------------
 // Seeded (?seed= or ?manual=1): every random draw comes from the seed, a stream per use;
@@ -76,6 +77,7 @@ const stage = createStage(),
   hudView = bindHud(hud, session),
   // Medium Golf: the caddie card, the shape button, the prize toast
   mediumHud = bindMediumHud(session),
+  rogueView = bindRogue(session, stage.scene),
   // Arcade: the run's views and save; its seed from ?seed= (or the hook's), else a new one
   arcade = createArcadeHost(session, hud, {
     seed: genSeed !== null && gen !== `daily` ? genSeed : seeded ? seedFrom(1) : 1 + Math.floor(Math.random() * CONFIG[`arcade.run`].seedMax),
@@ -109,6 +111,7 @@ const loop = createLoop({
     enemies.update(dt);
     hudView.update();
     mediumHud.update();
+    rogueView.update(stage.camera);
     arcade.update();
     world.update(session.time, session.wind, stage.camera);
     soundStep();
