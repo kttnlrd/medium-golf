@@ -19,7 +19,8 @@
     { "x": 14, "z": -48, "rx": 3.5, "rz": 2.2, "rot": -0.6 },
     { "x": -15, "z": -66, "rx": 3.4, "rz": 2.2, "rot": 0.5 }
   ],
-  "water": { "x": -9, "z": -16, "rx": 8, "rz": 6, "rot": 0.3 },
+  "water": null,
+  "island": { "rough": 5 },
   "bounds": { "minX": -45, "maxX": 45, "minZ": -88, "maxZ": 14 },
   "elevation": {
     "tee": 5,

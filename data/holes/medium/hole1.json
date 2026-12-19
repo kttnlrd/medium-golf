@@ -22,6 +22,7 @@
     { "x": -18, "z": -95, "rx": 3, "rz": 2, "rot": 0.9 }
   ],
   "water": null,
+  "island": { "rough": 14 },
   "bounds": { "minX": -55, "maxX": 55, "minZ": -135, "maxZ": 14 },
   "elevation": {
     "mounds": [

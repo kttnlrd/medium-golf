@@ -119,6 +119,9 @@ export interface Hole {
   bunkers: (Ellipse & { lip?: number })[];
   /** The pond, or null for a hole with no water. */
   water: Ellipse | null;
+  /** The hole is an island in the sea: `rough` is the metres of rough between the hole's own
+   * shapes (tee, fairway, greens, bunkers, hazards) and the shore. Less rough is a harder hole. */
+  island?: { rough: number };
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   /** Hills, hollows, ridges and the tee's and green's heights; none: the gentle noise alone. */
   elevation?: Elevation;
@@ -187,6 +190,8 @@ export interface Course {
   waterAt: (x: number, z: number) => boolean;
   /** The water surface's height (far below the ground on a hole with no water). */
   waterY: number;
+  /** An island hole: metres from (x, z) to the shore, negative on land (the sea beyond). */
+  shoreDist?: (x: number, z: number) => number;
   corridorDist: (x: number, z: number) => number;
   trees: Tree[];
   /** Boulders and outcrops (the hole's and the style's scatter): the ball ricochets off them (none when absent). */

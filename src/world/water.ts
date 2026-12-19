@@ -13,7 +13,9 @@ export interface Water {
 
 /** The pond's water, or null for a hole with no pond. */
 export function createWater(course: Course, bake: Bake, sunDir: THREE.Vector3): Water | null {
-  const pond = course.hole.water;
+  const b = course.hole.bounds,
+    // an island: the sea, a great square round the hole out to the horizon
+    pond = course.hole.island ? { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, rx: 2500, rz: 2500 } : course.hole.water;
   if (!pond) return null;
   const
     // (the square nearWater's: course.ts's waterBox)

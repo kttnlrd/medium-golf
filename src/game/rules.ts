@@ -22,7 +22,7 @@ const DROP_OK: ReadonlySet<Surface> = new Set<Surface>(['tee', 'fairway', 'rough
 export function waterDrop(course: Course, crossing: XZ, fallback: XZ): XZ {
   const { pin } = course.hole,
     // no pond (not reached: a ball goes in only where there is one): out from the crossing
-    water = course.hole.water ?? { x: crossing.x, z: crossing.z + 1, rx: 1, rz: 1 },
+    water = course.shoreDist ? seaward(course.shoreDist, crossing) : (course.hole.water ?? { x: crossing.x, z: crossing.z + 1, rx: 1, rz: 1 }),
     limit = Math.hypot(crossing.x - pin.x, crossing.z - pin.z),
     // the direction from the pond's centre out through the crossing
     ox = crossing.x - water.x,
@@ -51,6 +51,15 @@ export function waterDrop(course: Course, crossing: XZ, fallback: XZ): XZ {
     }
   }
   return { x: fallback.x, z: fallback.z };
+}
+
+/** An island hole: a point out to sea from the crossing, so "away from the water" is inland. */
+function seaward(shoreDist: (x: number, z: number) => number, c: XZ): { x: number; z: number; rx: number; rz: number } {
+  const e = 1,
+    gx = shoreDist(c.x + e, c.z) - shoreDist(c.x - e, c.z),
+    gz = shoreDist(c.x, c.z + e) - shoreDist(c.x, c.z - e),
+    l = Math.hypot(gx, gz) || 1;
+  return { x: c.x + (gx / l) * 10, z: c.z + (gz / l) * 10, rx: 1, rz: 1 };
 }
 
 /** A legal drop spot: general area, on dry land above the water, not nearer the hole than limit. */

@@ -84,7 +84,7 @@ export function schemaIssues(data: unknown): HoleIssue[] {
   if (!isObj(data)) return [{ rule: 'schema', path: '$', message: 'a hole file must hold one JSON object' }];
   const h = data,
     $ = '$';
-  known(h, $, ['$schema', 'number', 'par', 'notes', 'seed', 'tee', 'teeBox', 'pin', 'green', 'greenSlope', 'fairway', 'bunkers', 'water', 'bounds', 'elevation', 'rocks', 'forest', 'style', 'greenModifier', 'entities', 'params', 'flags']);
+  known(h, $, ['$schema', 'number', 'par', 'notes', 'seed', 'tee', 'teeBox', 'pin', 'green', 'greenSlope', 'fairway', 'bunkers', 'water', 'island', 'bounds', 'elevation', 'rocks', 'forest', 'style', 'greenModifier', 'entities', 'params', 'flags']);
   num(h, 'number', $, { int: true, min: 1 });
   num(h, 'par', $, { int: true });
   // Medium Golf's holes (with flags) may be a par 2 (design 3.1)
@@ -148,6 +148,14 @@ export function schemaIssues(data: unknown): HoleIssue[] {
   if (!Array.isArray(h.bunkers)) bad('$.bunkers', 'must be a list (empty for none)');
   else h.bunkers.forEach((b, i) => ellipse(b, `$.bunkers[${i}]`));
   if (h.water !== null) ellipse(h.water, '$.water');
+  if (h.island !== undefined) {
+    if (!isObj(h.island)) bad('$.island', 'must be an object { rough }');
+    else {
+      num(h.island, 'rough', '$.island', { min: 4 });
+      known(h.island, '$.island', ['rough']);
+      if (h.water !== null) bad('$.water', 'must be null on an island hole (the sea is its water)');
+    }
+  }
   if (isObj(h.bounds)) {
     for (const k of ['minX', 'maxX', 'minZ', 'maxZ']) num(h.bounds, k, '$.bounds');
     known(h.bounds, '$.bounds', ['minX', 'maxX', 'minZ', 'maxZ']);

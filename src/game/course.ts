@@ -18,6 +18,8 @@ export const NO_WATER_Y = -1000;
  * empty box for a dry hole. Ground under the water's level counts as under water only inside it
  * (on a sloping hole, ground far from the pond may lie lower than its level). */
 export function waterBox(hole: Hole): [number, number, number, number] {
+  // an island: the sea is everywhere
+  if (hole.island) return [-SEA, -SEA, SEA, SEA];
   const w = hole.water;
   if (!w) return [1, 1, -1, -1];
   const half = Math.max(w.rx, w.rz) * 1.6;
@@ -29,6 +31,12 @@ export function nearWater(hole: Hole, x: number, z: number): boolean {
   const [x0, z0, x1, z1] = waterBox(hole);
   return x >= x0 && x <= x1 && z >= z0 && z <= z1;
 }
+
+/** An island hole's sea reaches this far (metres) either way: past any hole's ground. */
+export const SEA = 1e5;
+/** An island's shore in the pond's terms: this many metres inland is one more "pond radius"
+ * from the water's edge, so the pond's bank, bed and green rules shape the coast too. */
+const SHORE_SCALE = 6;
 
 /** A rock's collision sphere: its centre sits this share of its radius below the ground. A
  * scattered rock is a squat lump (its top about 0.47 r up); a placed boulder stands taller
@@ -99,11 +107,43 @@ export function buildCourse(hole: Hole): Course {
     greenHeight = baseHeight(green.x, green.z) + T.greenRaise,
     // a hole with no pond: its water level far below the ground and its distance infinite,
     // so the bank, the bed and the splash never apply
-    waterY = hole.water ? baseHeight(hole.water.x, hole.water.z) - T.waterDrop : NO_WATER_Y,
+    island = hole.island,
+    // Medium Golf's flag pads (declared here: the island's shore runs round them)
+    padGreens = (hole.flags ?? []).filter(f => f.green).map(f => f.green!),
+    // an island: the sea lies below the lowest of the tee, the greens and the play line
+    waterY = island
+      ? Math.min(baseHeight(teeBox.x, teeBox.z), baseHeight(green.x, green.z), ...padGreens.map(g => baseHeight(g.x, g.z)), ...corridor.map(p => baseHeight(p.x, p.z))) - T.waterDrop
+      : hole.water
+        ? baseHeight(hole.water.x, hole.water.z) - T.waterDrop
+        : NO_WATER_Y,
     // the ellipses' rotations worked out once (the same numbers as ellipseDist)
     greenDist = ellipseDistFn(green),
     bunkerDists = hole.bunkers.map(ellipseDistFn),
-    waterDist = hole.water ? ellipseDistFn(hole.water) : () => Infinity,
+    pondOnly = hole.water ? ellipseDistFn(hole.water) : () => Infinity,
+    // an island's shore: the hole's own shapes (tee, fairway, greens, bunkers, rocks, hazards)
+    // with `island.rough` metres of rough round them, the edge wobbled a little; the sea beyond.
+    // Metres to the shore, negative on land.
+    shoreParts: ((x: number, z: number) => number)[] = island
+      ? [
+          (x, z) => polylineDist(corridor, x, z) - hole.fairway.halfWidth,
+          (x, z) => Math.hypot(Math.max(Math.abs(x - teeBox.x) - teeBox.w / 2, 0), Math.max(Math.abs(z - teeBox.z) - teeBox.d / 2, 0)) - 2,
+          ...[green, ...padGreens, ...hole.bunkers].map(e => {
+            const d = ellipseDistFn(e),
+              r = Math.min(e.rx, e.rz);
+            return (x: number, z: number) => (d(x, z) - 1) * r;
+          }),
+          ...(hole.rocks ?? []).map(r => (x: number, z: number) => Math.hypot(x - r.x, z - r.z) - r.r - 1),
+          ...(hole.entities ?? []).filter(e => e.type !== 'gust_zone' && e.type !== 'car_road').map(e => (x: number, z: number) => Math.hypot(x - e.x, z - e.z) - 2.5),
+        ]
+      : [],
+    shoreDist = (x: number, z: number): number => {
+      let d = Infinity;
+      for (const part of shoreParts) d = Math.min(d, part(x, z));
+      return d - island!.rough + 1.2 * noiseB(x * 0.06 + 17.3, z * 0.06 - 5.1);
+    },
+    // the pond's distance (1 at its edge); on an island the sea counts as one great pond (an
+    // island hole has no pond of its own: validate.ts)
+    waterDist = island ? (x: number, z: number) => 1 - shoreDist(x, z) / SHORE_SCALE : pondOnly,
     // the putting surface (scope 3.1): a gentle plane tilted up toward the back of the green
     // (along the approach, from the last fairway point to the pin), laid over the ground last
     // so the pond's bank no longer tilts it; bunkers and the pond's edge keep their shape
@@ -115,7 +155,7 @@ export function buildCourse(hole: Hole): Course {
     greenSlope = hole.greenSlope,
     // Medium Golf: the bonus flags' green pads, each a level putting surface at the ground's
     // height under its middle (none on any other hole, which so builds exactly as before)
-    pads = (hole.flags ?? []).filter(f => f.green).map(f => ({ flagId: f.id, green: f.green!, dist: ellipseDistFn(f.green!), y: baseHeight(f.green!.x, f.green!.z) + T.greenRaise })),
+    pads = (hole.flags ?? []).filter(f => f.green).map(f => ({ flagId: f.id, green: f.green!, dist: ellipseDistFn(f.green!), y: Math.max(baseHeight(f.green!.x, f.green!.z) + T.greenRaise, island ? waterY + T.bankHeight + T.bankRise : -Infinity) })),
     padDist = (x: number, z: number): number => {
       let d = Infinity;
       for (const p of pads) d = Math.min(d, p.dist(x, z));
@@ -148,7 +188,8 @@ export function buildCourse(hole: Hole): Course {
     // (ground well away from it may lie lower: a pond above the hole's low end)
     if (k < T.bankCutoff) {
       const held = bank + T.bankSoftness * Math.log1p(Math.exp(k));
-      h = elev ? lerp(held, h, smoothstep(T.bankEnd, T.bankEnd + 4, waterD)) : held;
+      // (an island is held above the sea all over)
+      h = elev && !island ? lerp(held, h, smoothstep(T.bankEnd, T.bankEnd + 4, waterD)) : held;
     }
     h = lerp(h, waterY - T.bedDepth, 1 - smoothstep(T.bedStart, T.bedEnd, waterD));
     const w = greenWeight(x, z, greenD, waterD);
@@ -197,7 +238,8 @@ export function buildCourse(hole: Hole): Course {
 
   function surfaceAt(x: number, z: number): Surface {
     const b = hole.bounds;
-    if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) return 'ob';
+    // an island has no OB line: the sea is all round it
+    if (!island && (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ)) return 'ob';
     if (waterAt(x, z)) return 'water';
     if (onGreen(x, z)) return 'green';
     for (const bunkerDist of bunkerDists) if (bunkerDist(x, z) < 1) return 'bunker';
@@ -213,7 +255,8 @@ export function buildCourse(hole: Hole): Course {
     forest = hole.forest ?? {},
     count = forest.count ?? F.count,
     thinRight = forest.thinRight ?? true,
-    pondDist = (x: number, z: number): number => (hole.water ? ellipseDist(hole.water, x, z) : Infinity);
+    // (an island's trees keep 2 m in from the shore)
+    pondDist = (x: number, z: number): number => (island ? (shoreDist(x, z) > -2 ? 0 : Infinity) : hole.water ? ellipseDist(hole.water, x, z) : Infinity);
   /** A tree at (x, z) with the next numbers from rand: scale, kind, turn. A clump may scale its
    * trees and name their kind (the same numbers are drawn either way). */
   const plant = (rand: () => number, x: number, z: number, scale = 1, only?: 'pine' | 'round'): void => {
@@ -301,6 +344,13 @@ export function buildCourse(hole: Hole): Course {
     }
   }
 
+  // an island: no tree stands in the sea or on the beach (hand-placed and specimen trees too)
+  if (island) {
+    const kept = trees.filter(t => shoreDist(t.x, t.z) <= -2);
+    trees.length = 0;
+    trees.push(...kept);
+  }
+
   // the woods give way round the hole's boulders
   if (hole.rocks?.length) {
     const kept = trees.filter(t => !hole.rocks!.some(r => Math.hypot(t.x - r.x, t.z - r.z) < r.r + 1.5));
@@ -330,6 +380,7 @@ export function buildCourse(hole: Hole): Course {
         ellipseDist(green, x, z) < 2.5 ||
         (pads.length > 0 && pads.some(p => ellipseDist(p.green, x, z) < 2.5)) ||
         (hole.water && ellipseDist(hole.water, x, z) < 1.8) ||
+        (island && shoreDist(x, z) > -2) ||
         hole.bunkers.some(e => ellipseDist(e, x, z) < 1.6) ||
         trees.some(t => Math.hypot(t.x - x, t.z - z) < 2)
       )
@@ -345,6 +396,7 @@ export function buildCourse(hole: Hole): Course {
     surfaceAt,
     waterAt,
     waterY,
+    ...(island ? { shoreDist } : {}),
     corridorDist,
     trees,
     rocks,
