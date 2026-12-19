@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medium Golf · Toybox cartoon</title>
+<style>
+  * {box-sizing:border-box}
+  body {max-width:1120px; margin:auto; padding:30px; background:#faf6e9; color:#202445; font:16px/1.4 "Segoe UI",sans-serif}
+  header, nav, footer, .paint {display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+  header, footer {justify-content:space-between}
+  h1 {margin:0 0 16px; font:900 clamp(32px,5vw,54px)/1.1 "Arial Black",sans-serif;letter-spacing:-2px}
+  b, button, small {font-weight:800; letter-spacing:1.5px;text-transform:uppercase}
+  b {color:#365796;font-size:14px}
+  button {font-size:12px; border:2px solid #202445; border-radius:28px; padding:10px 16px; background:transparent; color:inherit; cursor:pointer}
+  button[aria-pressed=true] {background:#202445; color:#fff6dd}
+  main {display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  a {display:block; position:relative; border-radius:18px; overflow:hidden; color:inherit; background:#e0edfa}
+  img {width:100%; display:block; aspect-ratio:1.6}
+  span {position:absolute; bottom:12px; left:12px; border-radius:10px; background:#fff9ea; padding:5px 12px; font-weight:800}
+  footer {margin:16px 0 12px; font-size:14px}
+  i {width:32px; height:32px; border-radius:50%; background:var(--c)}
+  details {margin-top:18px}
+  summary {cursor:pointer; font-weight:700}
+  details main {margin-top:12px}
+  @media (max-width:700px) {main{grid-template-columns:1fr}body{padding:14px}nav{margin-bottom:12px}}
+</style>
+<header>
+  <div><b>Medium Golf &nbsp; / &nbsp; Hole 1</b><h1>Toybox cartoon</h1></div>
+  <nav aria-label="Art version">
+    <button aria-pressed="false" value="before">Before</button>
+    <button aria-pressed="true" value="after">After</button>
+  </nav>
+</header>
+<main id="models"></main>
+<footer>
+  <div class="paint" aria-label="Toybox palette">
+    <i style="--c:#ff2938"></i><i style="--c:#ffd91f"></i><i style="--c:#99f029"></i>
+    <i style="--c:#1aba5c"></i><i style="--c:#149cfa"></i><i style="--c:#24264d"></i>
+  </div>
+  <div>2× in-game captures &nbsp; · &nbsp; Medium golfer and barrel &nbsp; · &nbsp; Classic wedge and oak</div>
+</footer>
+<details>
+  <summary>Medium mode &nbsp; / &nbsp; Tee view, stance and Pitch close-ups</summary>
+  <p>Pitch previously showed the iron. Pitch and Lob now display the wedge. Open any view at full resolution by selecting it.</p>
+  <main id="views"></main>
+</details>
+<script>
+  const groups = {
+    models: {face:'Golfer', 'classic-wedge':'Pitching wedge', oak:'Oak', barrel:'Explosive barrel'},
+    views: {tee:'From the tee', golfer:'At address', grooves:'Pitch · face', wedge:'Pitch · back'}
+  };
+  function display(version) {
+    for (const button of document.querySelectorAll('button')) button.setAttribute('aria-pressed',button.value===version);
+    for (const [id, shots] of Object.entries(groups)) {
+      document.getElementById(id).innerHTML = Object.entries(shots).map(([key,name]) =>
+        `<a href="${key}-${version}.png"><img alt="${name}, ${version}" src="${key}-${version}.png"><span>${name}</span></a>`
+      ).join('');
+    }
+  }
+  for (const button of document.querySelectorAll('button')) button.onclick=()=>display(button.value);
+  display('after');
+</script>
+</html>

@@ -1,14 +1,13 @@
-# Explosive barrel: 0.42 m radius, 0.95 m tall (the hazard's default size; the game scales it to
-# the hole's). Red drum, dark hoops, a yellow lid with a black hazard band.
+# Explosive drum. Same 0.42 m body radius, 0.445 m hoops and 1.02 m over the bung.
+# The yellow flash repeats round the waist so it reads from either side.
 R = 0.42
 H = 0.95
-body = cyl(R, H, segs=10, z0=0) | rot(0, 0, 18)
-body = red(body)
-hoops = [pipe(R + 0.025, R - 0.02, 0.06, segs=10) | rot(0, 0, 18) | move(0, 0, H * f) for f in [0.06, 0.36, 0.64, 0.94]]
-hoops = charcoal(union(hoops))
-lid = cyl(R * 0.9, 0.03, segs=10, z0=H - 0.005) | rot(0, 0, 18)
-lid = yellow(lid)
-band = box(R * 1.5, 0.11, 0.012, z0=H + 0.022)
-band = charcoal(band)
-cap = cyl(0.06, 0.05, segs=6, z0=H + 0.02, at=(0.2, 0.12, 0))
-cap = charcoal(cap)
+def drum(profile) = revolve(profile, segs=10) | rot(0, 0, 18)
+body = drum([(0.32, 0), (0.39, 0.04), (0.412, 0.23), (R, 0.48), (0.412, 0.73), (0.39, 0.92), (0.32, H)])
+body = painted(cherry(body))
+_rim = drum([(0.39, 0), (0.445, 0.025), (0.445, 0.09), (0.40, 0.115)])
+hoops = ink(_rim | move(0, 0, 0.035) | add(_rim | move(0, 0, 0.815)))
+lid = lemon(drum([(0.39, 0.919), (0.39, 0.954), (0.35, 0.979)]))
+_flash = extrude2d([(0.01, 0.73), (-0.115, 0.44), (-0.018, 0.44), (-0.087, 0.22), (0.115, 0.52), (0.015, 0.52), (0.105, 0.73)], 0.386, 0.406) | rot(90, 0, 0)
+band = lemon(union([_flash | rot(0, 0, 90 + k * 72) for k in range(5)]))
+cap = ink(cyl(0.072, 0.048, segs=8, z0=0.972, at=(0.18, 0.10, 0)))

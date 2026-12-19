@@ -1,4 +1,4 @@
-# Wedge: a stubby, well-lofted blade with grooves.
+# Wedge: a thick, rounded blade with three inset navy stripes.
 # Club frame: the grip's end at the origin, the shaft running down and out at the lie angle to the
 # head; the head's sole on the ground plane at address, its toe toward +X and its face toward +Y
 # (the target; the game's -Z). The game turns it onto the golfer's hand bone and scales it to the
@@ -7,13 +7,15 @@ LIE = 64
 LEN = 0.88
 DX = LEN * cos(LIE * pi / 180)
 DZ = -LEN * sin(LIE * pi / 180)
-grip = tube([(0, 0, 0), (DX * 0.27, 0, DZ * 0.27)], r=0.0135)
-grip = rubber(grip)
-shaft = tube([(DX * 0.26, 0, DZ * 0.26), (DX, 0, DZ)], r=0.0062)
-shaft = steel(shaft)
-head = extrude2d([(0, 0), (0.07, 0.0), (0.078, 0.055), (0.035, 0.062), (0.0, 0.035)], -0.008, 0.008) | rot(90, 0, 0) | rot(-28, 0, 0) | move(DX - 0.005, 0.006, DZ - 0.002)
-head = steel_dk(head)
-grooves = [box(0.05, 0.004, 0.003, at=(DX + 0.035, 0.012, DZ + 0.012 + k * 0.012)) | rot(0, 0, 0) for k in range(3)]
-grooves = charcoal(union(grooves))
-hosel = cyl(0.008, 0.05, segs=6, z0=DZ + 0.005, at=(DX, 0, 0))
-hosel = steel_dk(hosel)
+grip = ink(tube([(0, 0, 0), (DX * 0.27, 0, DZ * 0.27)], r=0.020))
+shaft = chrome(tube([(DX * 0.26, 0, DZ * 0.26), (DX, 0, DZ)], r=0.009))
+
+# Broad sole, rounded toe. Local +Z is the outward face normal before tipping it up.
+def blade(m) = m | rot(-62, 0, 0) | move(DX, 0.003, DZ + 0.006)
+_outline = [(-0.014, 0), (0.112, 0), (0.126, -0.010), (0.130, -0.042), (0.119, -0.070), (0.097, -0.079), (0.065, -0.077), (0.003, -0.053), (-0.014, -0.030)]
+_plate = extrude2d(_outline, -0.024, 0.011) | bevel(all, 0.006, segs=1)
+head = painted(chrome(blade(_plate)))
+_lines = [box(0.084, 0.006, 0.003, at=(0.062, -0.017 - 0.014 * k, 0.011)) for k in range(3)]
+_badge = cyl(0.018, 0.004, segs=8, z0=-0.027, at=(0.085, -0.037, 0))
+grooves = ink(blade(union(_lines)))
+hosel = lemon(tube([(DX, 0, DZ), (DX * 0.92, 0, DZ * 0.92)], r=0.017) | add(blade(_badge)))
