@@ -53,7 +53,7 @@ vec3 groundColor(vec3 wp) {
   fairway *= 0.94 + 0.1 * micro + 0.08 * (macro - 0.5);
 
   float check = step(0.5, fract(xz.y / 4.0)) * 0.5 + step(0.5, fract(xz.x / 4.0)) * 0.5;
-  vec3 green = mix(vec3(0.36, 0.66, 0.24), vec3(0.42, 0.72, 0.28), check);
+  vec3 green = mix(vec3(0.44, 0.86, 0.26), vec3(0.52, 0.93, 0.32), check);
 #if TERRAIN_DETAIL > 0
   green *= 0.97 + 0.05 * vnoise(xz * 8.0);
 #endif

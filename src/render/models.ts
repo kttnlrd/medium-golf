@@ -90,7 +90,20 @@ export function modelInfo(name: string): (typeof MANIFEST.models)[ModelName] | u
 
 /** The material every model draws with: vertex colours, flat-shaded, matte. */
 export function modelMaterial(params: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, ...params });
+  return cartoonFill(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, ...params }));
+}
+
+/** The cartoon look's fill light: a share of the surface's own colour is added unlit, so the
+ * side away from the sun stays bright and saturated (docs/art-style.md). */
+export const CARTOON_FILL = 0.3;
+export function cartoonFill<M extends THREE.Material>(material: M): M {
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      `#include <emissivemap_fragment>`,
+      `#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * ${CARTOON_FILL.toFixed(2)};`,
+    );
+  };
+  return material;
 }
 
 export interface GeometryOptions {

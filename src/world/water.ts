@@ -72,7 +72,7 @@ export function createWater(course: Course, bake: Bake, sunDir: THREE.Vector3): 
         #endif
         vec3 v = normalize(cameraPosition - vWorld);
         float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
-        vec3 shallow = vec3(0.20, 0.42, 0.38), deep = vec3(0.05, 0.20, 0.30);
+        vec3 shallow = vec3(0.16, 0.62, 0.78), deep = vec3(0.05, 0.32, 0.62);
         vec3 col = mix(shallow, deep, smoothstep(0.0, 1.4, depth));
         vec3 sky = vec3(0.62, 0.78, 0.92);
         col = mix(col, sky, 0.15 + 0.7 * fres);

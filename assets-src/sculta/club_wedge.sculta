@@ -1,4 +1,5 @@
-# Wedge: a thick, rounded blade with three inset navy stripes.
+# Wedge: a big, thick, rounded blade with three inset navy stripes, a cherry grip and a lemon hosel.
+# The head is oversized (BIG) so it reads at playing distance.
 # Club frame: the grip's end at the origin, the shaft running down and out at the lie angle to the
 # head; the head's sole on the ground plane at address, its toe toward +X and its face toward +Y
 # (the target; the game's -Z). The game turns it onto the golfer's hand bone and scales it to the
@@ -7,15 +8,16 @@ LIE = 64
 LEN = 0.88
 DX = LEN * cos(LIE * pi / 180)
 DZ = -LEN * sin(LIE * pi / 180)
-grip = ink(tube([(0, 0, 0), (DX * 0.27, 0, DZ * 0.27)], r=0.020))
-shaft = chrome(tube([(DX * 0.26, 0, DZ * 0.26), (DX, 0, DZ)], r=0.009))
+BIG = 1.45
+grip = cherry(tube([(0, 0, 0), (DX * 0.27, 0, DZ * 0.27)], r=0.024))
+shaft = chrome(tube([(DX * 0.26, 0, DZ * 0.26), (DX, 0, DZ)], r=0.012))
 
 # Broad sole, rounded toe. Local +Z is the outward face normal before tipping it up.
-def blade(m) = m | rot(-62, 0, 0) | move(DX, 0.003, DZ + 0.006)
+def blade(m) = m | scale(BIG, BIG, BIG) | rot(-62, 0, 0) | move(DX, 0.003, DZ + 0.006)
 _outline = [(-0.014, 0), (0.112, 0), (0.126, -0.010), (0.130, -0.042), (0.119, -0.070), (0.097, -0.079), (0.065, -0.077), (0.003, -0.053), (-0.014, -0.030)]
 _plate = extrude2d(_outline, -0.024, 0.011) | bevel(all, 0.006, segs=1)
 head = painted(chrome(blade(_plate)))
 _lines = [box(0.084, 0.006, 0.003, at=(0.062, -0.017 - 0.014 * k, 0.011)) for k in range(3)]
 _badge = cyl(0.018, 0.004, segs=8, z0=-0.027, at=(0.085, -0.037, 0))
 grooves = ink(blade(union(_lines)))
-hosel = lemon(tube([(DX, 0, DZ), (DX * 0.92, 0, DZ * 0.92)], r=0.017) | add(blade(_badge)))
+hosel = lemon(tube([(DX, 0, DZ), (DX * 0.92, 0, DZ * 0.92)], r=0.022) | add(blade(_badge)))

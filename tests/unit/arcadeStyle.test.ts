@@ -26,24 +26,24 @@ describe('hand-made and meadow holes are unchanged', () => {
       expect(rocksFor(s)).toBe(0);
       expect(groundFor(s)).toEqual(MEADOW_GROUND);
       const R = CONFIG.render;
-      expect(skyFor(s)).toEqual({ fogColor: R.fogColor, fogNear: R.fogNear, fogFar: R.fogFar, turbidity: R.turbidity, rayleigh: R.rayleigh, hemiGround: '#4b6b3a' });
+      expect(skyFor(s)).toEqual({ fogColor: R.fogColor, fogNear: R.fogNear, fogFar: R.fogFar, turbidity: R.turbidity, rayleigh: R.rayleigh, hemiGround: '#9ad86a' });
     }
   });
 
   it("the meadow palette is the ground shader's original numbers", () => {
     // the shader reads them as uniforms now; these were its literals
     expect(MEADOW_GROUND).toEqual({
-      rough0: [0.24, 0.39, 0.13],
-      rough1: [0.31, 0.45, 0.16],
-      dry: [0.36, 0.4, 0.17],
-      fairway0: [0.33, 0.58, 0.18],
-      fairway1: [0.38, 0.64, 0.21],
-      fringe: [0.32, 0.56, 0.19],
-      sand0: [0.8, 0.71, 0.5],
-      sand1: [0.9, 0.82, 0.62],
-      grassTip0: [0.33, 0.5, 0.17],
-      grassTip1: [0.46, 0.52, 0.22],
-      grassFair: [0.37, 0.62, 0.21],
+      rough0: [0.2, 0.52, 0.14],
+      rough1: [0.28, 0.6, 0.17],
+      dry: [0.42, 0.58, 0.18],
+      fairway0: [0.36, 0.74, 0.18],
+      fairway1: [0.44, 0.82, 0.22],
+      fringe: [0.33, 0.7, 0.19],
+      sand0: [0.95, 0.8, 0.45],
+      sand1: [1, 0.9, 0.6],
+      grassTip0: [0.32, 0.64, 0.17],
+      grassTip1: [0.48, 0.72, 0.22],
+      grassFair: [0.42, 0.8, 0.22],
     });
     expect(GROUND_COLOR_GLSL).not.toMatch(/vec3\(0\.24, 0\.39/);
   });

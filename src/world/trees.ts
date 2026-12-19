@@ -10,7 +10,7 @@ import { trackRenderTarget } from '../render/resources';
 import type { Course, Tree, XZ } from '../game/types';
 import { currentQuality } from '../render/quality';
 import { foliageFor } from '../game/style';
-import { hasModel, modelGeometry } from '../render/models';
+import { cartoonFill, hasModel, modelGeometry } from '../render/models';
 
 const F = CONFIG.forest;
 
@@ -166,7 +166,7 @@ export function createTrees(course: Course, renderer: THREE.WebGLRenderer): Tree
       uWindDir: { value: new THREE.Vector2(0, -1) },
       uWindStr: { value: 0.3 },
     },
-    material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+    material = cartoonFill(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }));
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, sway);
     shader.vertexShader = shader.vertexShader
@@ -290,7 +290,7 @@ function createBillboards(
     target = new THREE.WebGLRenderTarget(256, Math.round((256 * h) / w), { type: THREE.HalfFloatType }),
     scene = new THREE.Scene();
   trackRenderTarget(1);
-  scene.add(new THREE.HemisphereLight(`#dff2ff`, `#4b6b3a`, 1.6));
+  scene.add(new THREE.HemisphereLight(`#dff2ff`, `#9ad86a`, 1.6));
   const sun = new THREE.DirectionalLight(`#fff4e0`, 2.6);
   sun.position.set(0.4, 0.8, 1);
   scene.add(sun);
@@ -298,7 +298,7 @@ function createBillboards(
   cam.position.set(0, 0, 50);
   /** The tree drawn once from the side into the target. */
   const bake = () => {
-    const shotMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }),
+    const shotMaterial = cartoonFill(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })),
       shot = new THREE.Mesh(geo, shotMaterial);
     scene.add(shot);
     const prevTarget = renderer.getRenderTarget(),

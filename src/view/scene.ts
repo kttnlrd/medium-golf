@@ -35,7 +35,7 @@ export function createStage(): Stage {
   renderer.shadowMap.enabled = true;
   // PCF: three 0.187 dropped PCFSoftShadowMap and drew PCF in its place with a warning
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = 4; // ACESFilmicToneMapping
+  renderer.toneMapping = 7; // NeutralToneMapping: keeps the cartoon colours saturated
   renderer.toneMappingExposure = R.exposure;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(R.fogColor, R.fogNear, R.fogFar);
@@ -47,7 +47,7 @@ export function createStage(): Stage {
   sky.material.uniforms.turbidity.value = R.turbidity;
   sky.material.uniforms.rayleigh.value = R.rayleigh;
   scene.add(sky);
-  const hemi = new THREE.HemisphereLight(`#dff2ff`, `#4b6b3a`, R.hemiIntensity);
+  const hemi = new THREE.HemisphereLight(`#dff2ff`, `#9ad86a`, R.hemiIntensity);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(`#fff4e0`, R.sunIntensity);
   sun.castShadow = true;

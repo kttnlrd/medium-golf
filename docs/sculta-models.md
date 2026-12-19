@@ -62,7 +62,7 @@ here:
    Exceptions: the clubs (origin at the grip's end, see below) and the cup rim (unit radius,
    the game scales it to the cup).
 3. Colour every mesh with a palette def. Add a colour to `_palette.sculta` only if no existing
-   one will do; keep the look: muted, slightly warm, no pure black or white.
+   one will do; keep the look: bright and saturated, no pure black or white (docs/art-style.md).
 4. Keep it low: tens to a few hundred triangles for a prop, a thousand or so for a tree or a
    creature. Low `segs` (5 to 10 round a cylinder) reads best flat-shaded.
 5. `npm run models -- --only <name>` and look at
