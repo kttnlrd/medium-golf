@@ -519,7 +519,7 @@ function buildGolferModel(scene: THREE.Group, animations: THREE.AnimationClip[],
 
   function update(dt: number, f: GolferFrame): void {
     modeTime += dt;
-    const kind: ClubKind = f.putting ? `putter` : f.club === `driver` || f.club === `3w` ? `wood` : f.club === `pw` || f.club === `sw` ? `wedge` : `iron`;
+    const kind: ClubKind = f.putting ? `putter` : f.club === `driver` || f.club === `3w` ? `wood` : f.club === `pw` || f.club === `sw` || f.club === `wedge` ? `wedge` : `iron`;
     clubKind = kind;
     switch (mode) {
       case `address`:

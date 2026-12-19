@@ -1,7 +1,7 @@
 // Medium Golf's bot (M0): plays the fun test's holes through the pure session (no renderer, no
 // browser) going for one chosen flag per hole, with the balance bot's competent but noisy
 // swing (tests/sim/bot.ts COMPETENT). It reports where each hole ended: the flag sunk, the
-// strokes against its target, grit. Used by tests/unit/medium.test.ts (Home is parred
+// strokes against its target. Used by tests/unit/medium.test.ts (Home is parred
 // reliably) and by the M0 evidence (how often each bonus flag is made at its target).
 //
 // The policy: aim at the chosen flag (the session aims straight at a bonus flag, round the
@@ -48,9 +48,10 @@ export function caddieShot(s: Session, shapes = true): { clubIndex: number; shap
     clubs = s.clubs;
   let best = { clubIndex: s.clubIndex, shape: `full` as ShotShape, power: Math.min(1, want / Math.max(1, s.club.carry)), cost: Infinity };
   clubs.forEach((c, i) => {
-    if (!c.carry || c.carry < want * 0.6 || c.carry > want * 1.8 + 12) return;
+    // (a one-club bag plays every distance with it; a bigger bag skips the clubs far off it)
+    if (!c.carry || (clubs.length > 2 && (c.carry < want * 0.6 || c.carry > want * 1.8 + 12))) return;
     for (const shape of shapes && c.shapes ? SHOT_SHAPES : ([`full`] as ShotShape[])) {
-      for (let power = 0.4; power <= 1.0001; power += 0.04) {
+      for (let power = c.carry > want * 1.6 ? 0.1 : 0.4; power <= 1.0001; power += 0.03) {
         // robust to its own swing: the rest at this power and 6 % either side, and 1.5 degrees
         // either side, averaged (a shot that only works dead on, a lucky drop in the cup on the
         // landing, is not chosen)
@@ -90,7 +91,7 @@ export interface HoleRun {
   result: FlagResult | null;
   shots: number;
   stuck: boolean;
-  /** The session at the end as JSON (ball, scores, grit, coins, prizes): the same seed must
+  /** The session at the end as JSON (ball, scores, prizes): the same seed must
    * give the same text. */
   final: string;
 }

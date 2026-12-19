@@ -57,7 +57,7 @@
       "tier": "home",
       "pin": { "x": 0, "z": -48 },
       "target": 2,
-      "prize": { "kind": "coins", "amount": 3, "label": "3 coins" }
+      "prize": { "kind": "none", "label": "Par" }
     },
     {
       "id": "blue",
@@ -65,7 +65,7 @@
       "pin": { "x": 22, "z": -48 },
       "green": { "x": 22, "z": -48, "rx": 4.3, "rz": 4.1 },
       "target": 2,
-      "prize": { "kind": "coins", "amount": 8, "label": "8 coins" }
+      "prize": { "kind": "pick", "label": "Extra pick" }
     },
     {
       "id": "gold",
@@ -73,7 +73,7 @@
       "pin": { "x": 1, "z": -74 },
       "green": { "x": 1, "z": -74, "rx": 4.4, "rz": 4 },
       "target": 3,
-      "prize": { "kind": "draft", "label": "Rare draft" }
+      "prize": { "kind": "pick", "label": "Extra pick" }
     }
   ]
 }

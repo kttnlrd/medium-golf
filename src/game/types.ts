@@ -74,13 +74,13 @@ export interface HoleRock extends XZ {
 export type FlagTier = 'home' | 'blue' | 'purple' | 'gold';
 export const FLAG_TIERS: readonly FlagTier[] = ['home', 'blue', 'purple', 'gold'];
 
-/** What a flag pays when sunk at or under its target (M0: placeholders, recorded and shown).
- * `coins` and `grit` add to the round's counters; `draft` is only recorded. */
-export type PrizeKind = 'coins' | 'grit' | 'draft';
-export const PRIZE_KINDS: readonly PrizeKind[] = ['coins', 'grit', 'draft'];
+/** What a flag pays when sunk at or under its target: `pick`, an extra power-up pick after the
+ * hole (docs/roguelike.md); `none` (the Home flag: it plays for par). */
+export type PrizeKind = 'pick' | 'none';
+export const PRIZE_KINDS: readonly PrizeKind[] = ['pick', 'none'];
 export interface Prize {
   kind: PrizeKind;
-  /** Coins or grit; a draft's count (default 1). */
+  /** How many (default 1). */
   amount?: number;
   /** The words on the toast and the caddie card ("+1 stroke", "Rare draft"). */
   label: string;

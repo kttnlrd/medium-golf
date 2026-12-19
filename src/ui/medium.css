@@ -33,18 +33,6 @@ body[data-difficulty="medium"] #diff-note {
   gap: 10px;
   margin-bottom: 4px;
 }
-#caddie .cd-grit {
-  margin-left: auto;
-  font-weight: 700;
-  font-size: 14px;
-}
-#caddie .cd-grit.low {
-  color: #c4452d;
-}
-#caddie .cd-coins {
-  font-size: 13px;
-  opacity: 0.8;
-}
 #caddie .cd-cols {
   display: grid;
   grid-template-columns: 1fr auto auto 34px;
@@ -206,24 +194,40 @@ body[data-difficulty="medium"] #diff-note {
 #sc-medium .scm-line.win .scm-text {
   font-weight: 700;
 }
-#sc-medium .scm-grit {
-  margin-left: auto;
-  font-size: 12px;
-  opacity: 0.8;
-}
 #sc-medium .scm-total {
   margin-top: 4px;
 }
 
+/* a short screen (a phone sideways, a small window): one tight line per flag, under the hole
+   card and the sound and view buttons, clear of the aim buttons and the club card */
 @media (max-height: 520px), (max-width: 640px) {
   #caddie {
-    top: auto;
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 126px);
-    width: 250px;
-    padding: 4px 6px;
+    top: calc(max(12px, env(safe-area-inset-top)) + 136px);
+    bottom: auto;
+    width: 214px;
+    padding: 3px 5px;
+  }
+  #caddie .cd-head,
+  #caddie .cd-cols,
+  #caddie .cd-key,
+  #caddie .cd-prize,
+  #caddie .cd-plays {
+    display: none;
   }
   #caddie li {
-    min-height: 28px;
-    padding: 2px;
+    grid-template-columns: 24px 1fr auto 56px;
+    gap: 5px;
+    min-height: 25px;
+    padding: 1px 3px;
+  }
+}
+
+/* a very short screen (a small phone sideways): beside the sound and view buttons, above the
+   aim buttons */
+@media (max-height: 340px) {
+  #caddie {
+    top: calc(max(12px, env(safe-area-inset-top)) + 84px);
+    left: calc(max(12px, env(safe-area-inset-left)) + 148px);
+    width: 200px;
   }
 }

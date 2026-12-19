@@ -8,7 +8,8 @@ Medium Golf looks like a toybox: chunky shapes, bright saturated colours, soft l
   (`charcoal`), not black. Stone is lilac-grey, metal is pale blue chrome.
 - The ground (rough, fairway, fringe, sand) is `MEADOW_GROUND` in `src/game/style.ts`; the green
   is in `src/render/glsl.ts`; water is in `src/world/water.ts`; sky and fog are `render` in
-  `data/config.json`.
+  `data/config.json`. An island hole has a band of sand where its ground meets the sea
+  (`uBeach` in `GROUND_COLOR_GLSL`, the look only: the ball plays the surface under it).
 - Hazards get their own strong colour so they read from the tee: cherry red and lemon for things
   that hurt, sky blue for water, warm yellow sand.
 

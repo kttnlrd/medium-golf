@@ -4,6 +4,7 @@
 // contextLoss.ts) and, on the dev server only, the perf overlay (dev/perf.ts). The game is
 // reached only through RobustHost, so the loop and the session can move without this file
 // changing: whatever owns the game state implements the host.
+import type { RogueState } from '../game/rogue';
 import type * as THREE from 'three';
 import { CONFIG } from '../config';
 import type { Difficulty } from '../game/difficulty';
@@ -38,6 +39,8 @@ export interface RoundSnapshot {
   history: XZ[];
   /** The club in hand is the putter. */
   putting: boolean;
+  /** Medium Golf: the roguelike run, saved with the round. */
+  rogue?: RogueState;
 }
 
 /** What the robustness layer needs from the game. */
@@ -270,6 +273,13 @@ export function installRobust(host: RobustHost): void {
     if (strokes === null || key === lastHoleDone) return;
     lastHoleDone = key;
     store.update(d => recordHole(d, strokes, putts[s.hole] ?? 0));
+    // Medium Golf's run: no round to record (it is endless); a lost run leaves no round to
+    // continue, and one going on is saved at the next address, the card's picks made
+    if (s.rogue) {
+      if (s.rogue.status === `over`) store.update(d => withRound(d, null));
+      showStats();
+      return;
+    }
     if (s.scores.every(x => x !== null)) {
       const total = s.scores.reduce<number>((a, b) => a + (b ?? 0), 0),
         par = host.holes.reduce((a, h) => a + h.par, 0);

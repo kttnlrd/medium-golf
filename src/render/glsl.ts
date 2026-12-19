@@ -29,6 +29,9 @@ export const GROUND_COLOR_GLSL = `
 #define TERRAIN_DETAIL 2
 #endif
 uniform vec3 uRough0, uRough1, uDry, uFair0, uFair1, uFringe, uSand0, uSand1;
+// 1 on an island hole: a beach where the ground meets the sea (the look only; the ball plays
+// the surface under it)
+uniform float uBeach;
 vec3 groundColor(vec3 wp) {
   vec2 xz = wp.xz;
 #if TERRAIN_DETAIL > 0
@@ -72,6 +75,12 @@ vec3 groundColor(vec3 wp) {
   c = mix(c, fairway, smoothstep(0.25, 0.75, m.r));
   c = mix(c, green, smoothstep(0.3, 0.7, m.g));
   c = mix(c, sand, smoothstep(0.35, 0.65, m.b));
+
+  // the island's beach: a band of sand just above the sea, wetter and darker at the water
+  float above = wp.y - uWaterY;
+  float beach = uBeach * (1.0 - smoothstep(1.0, 1.4, above));
+  c = mix(c, sand * vec3(1.04, 1.0, 0.92), beach);
+  c *= 1.0 - beach * 0.2 * (1.0 - smoothstep(0.0, 0.18, above));
 
   // underwater: muddy and darker with depth
   // (only in the pond's square: on a sloping hole, ground far off may lie below its level)

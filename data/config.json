@@ -768,33 +768,21 @@
     "title": "Medium Golf",
     "tagline": "fun test",
     "clubs": [
-      { "id": "stub", "name": "Stub Driver", "carry": 110, "ballSpeed": 42.48, "launchDeg": 13, "backspinRpm": 2800,
-        "punch": { "carry": 88, "ballSpeed": 47.01, "launchDeg": 7.8, "backspinRpm": 1680 }, "flop": { "carry": 83, "ballSpeed": 35.19, "launchDeg": 19.5, "backspinRpm": 3500 } },
-      { "id": "spoon", "name": "Spoon", "carry": 95, "ballSpeed": 38.29, "launchDeg": 16, "backspinRpm": 3800,
-        "punch": { "carry": 76, "ballSpeed": 39.02, "launchDeg": 9.6, "backspinRpm": 2280 }, "flop": { "carry": 71, "ballSpeed": 32.33, "launchDeg": 24, "backspinRpm": 4750 } },
-      { "id": "m4i", "name": "4 Iron", "carry": 80, "ballSpeed": 34.83, "launchDeg": 19, "backspinRpm": 5200,
-        "punch": { "carry": 64, "ballSpeed": 34.14, "launchDeg": 11.4, "backspinRpm": 3120 }, "flop": { "carry": 60, "ballSpeed": 29.37, "launchDeg": 28.5, "backspinRpm": 6500 } },
-      { "id": "m6i", "name": "6 Iron", "carry": 65, "ballSpeed": 31.02, "launchDeg": 23, "backspinRpm": 6600,
+      { "id": "wedge", "name": "Wedge", "carry": 65, "ballSpeed": 31.02, "launchDeg": 23, "backspinRpm": 6600,
         "punch": { "carry": 52, "ballSpeed": 30.37, "launchDeg": 13.8, "backspinRpm": 3960 }, "flop": { "carry": 49, "ballSpeed": 25.76, "launchDeg": 34.5, "backspinRpm": 8250 } },
-      { "id": "m8i", "name": "8 Iron", "carry": 50, "ballSpeed": 26.22, "launchDeg": 29, "backspinRpm": 7800,
-        "punch": { "carry": 40, "ballSpeed": 25.64, "launchDeg": 17.4, "backspinRpm": 4680 }, "flop": { "carry": 38, "ballSpeed": 22.3, "launchDeg": 43.5, "backspinRpm": 9750 } },
-      { "id": "pitch", "name": "Pitch", "carry": 35, "ballSpeed": 20.68, "launchDeg": 38, "backspinRpm": 8600,
-        "punch": { "carry": 28, "ballSpeed": 19.71, "launchDeg": 22.8, "backspinRpm": 5160 }, "flop": { "carry": 26, "ballSpeed": 21.16, "launchDeg": 57, "backspinRpm": 10750 } },
-      { "id": "lob", "name": "Lob", "carry": 20, "ballSpeed": 15.81, "launchDeg": 52, "backspinRpm": 9000,
-        "punch": { "carry": 16, "ballSpeed": 13.5, "launchDeg": 31.2, "backspinRpm": 5400 }, "flop": { "carry": 15, "ballSpeed": 20.48, "launchDeg": 68, "backspinRpm": 11250 } },
       { "id": "putter", "name": "Putter", "carry": 0, "ballSpeed": 0, "launchDeg": 0, "backspinRpm": 0, "punch": null, "flop": null }
     ],
     "clubScale": { "shaft": 0.8, "head": 0.75 },
-    "grit": { "start": 8, "max": 12, "under": 1, "ace": 2 },
     "rogue": {
       "offers": 3,
-      "wear": { "swing": 7, "mishit": 6, "bunker": 3 },
+      "wear": { "swing": 4, "mishit": 4, "bunker": 2 },
+      "newClubAt": 30,
       "sprayDeg": 14,
-      "doublePower": 1.42,
+      "doublePower": 1.5,
       "magnet": { "radius": 2.5, "captureSpeed": 2 },
       "roughPerLap": 3,
       "minRough": 4,
-      "targets": { "count": 3, "radius": 1.5, "height": 2.4, "teeClear": 14, "cupClear": 7, "apart": 12, "shoreClear": 2 }
+      "targets": { "count": 3, "radius": 1.5, "height": 2.4, "teeClear": 14, "cupClear": 7, "apart": 12, "shoreClear": 2, "reach": 58 }
     },
     "pickUpOver": 4,
     "flagMinApart": 15,
@@ -802,14 +790,13 @@
     "cupPadEdge": 3,
     "hazardCupClear": 2.5,
     "fairwaySlopeMax": 0.6,
-    "par": { "2": [40, 75], "3": [70, 130], "4": [120, 180] },
+    "par": { "2": [40, 75], "3": [70, 130], "4": [85, 180] },
     "tiers": {
       "home": { "name": "Home", "cloth": "#f4f1e8", "ink": "#1d3a2a" },
       "blue": { "name": "Blue", "cloth": "#2f6fd6", "ink": "#ffffff" },
       "purple": { "name": "Purple", "cloth": "#8a3fc4", "ink": "#ffffff" },
       "gold": { "name": "Gold", "cloth": "#e7b427", "ink": "#3a2a00" }
     },
-    "homeCoins": { "base": 3, "perUnder": 2 },
     "toastSeconds": 3.2
   }
 }

@@ -1,9 +1,10 @@
 // Medium Golf's roguelike run in the page: the run's strip, three targets on the hole, the
 // pick of three power-ups on the card after a hole at par or better, the pick in play on the
-// next hole, and a hole over par ending the run. A manual, seeded run stepped through
+// next hole, a hole over par ending the run, and a run saved mid-hole carried on after a
+// reload (Continue round). A manual, seeded run stepped through
 // window.game; ?flag=home&putt=<m> starts on the Home green.
 import { expect, test, type Page } from '@playwright/test';
-import { openManual, state, stepUntil, teeOff } from './helpers/hook';
+import { click, openManual, state, stepUntil, teeOff } from './helpers/hook';
 
 interface Rogue {
   holes: number;
@@ -69,5 +70,34 @@ test('a hole over par ends the run; the card says so and the button starts a new
   expect((await state(page)).state).toBe('finished');
   await expect(page.locator('#sc-rogue .rg-over')).toBeVisible();
   await expect(page.locator('#sc-rogue .rg-offer')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('a run saved mid-hole comes back after a reload: Continue round, the same run, the same stroke @medium @rogue', async ({ page }) => {
+  test.setTimeout(240_000);
+  let errors = await openManual(page, 'mode=medium&flag=home&putt=3');
+  await teeOff(page);
+  // one short putt (it stops well short of the cup): stroke 2, saved at address with the run
+  expect(await puttFor(page, 7)).toBe('address');
+  const before = await rogue(page),
+    st = await state(page);
+  expect(st.stroke).toBe(2);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('golf.save') ?? 'null'));
+  expect(saved?.round?.difficulty).toBe('medium');
+  expect(saved?.round?.stroke).toBe(2);
+  expect(saved?.round?.rogue?.status).toBe('playing');
+  // the page again: Continue round takes it up
+  errors = await openManual(page, 'mode=medium');
+  await expect(page.locator('#continue')).toBeVisible();
+  await click(page, 'continue');
+  await stepUntil(page, ['address'], 6000);
+  const after = await state(page);
+  expect(after.hole).toBe(st.hole);
+  expect(after.stroke).toBe(2);
+  expect(after.ball!.x).toBeCloseTo(st.ball!.x, 2);
+  expect(after.ball!.z).toBeCloseTo(st.ball!.z, 2);
+  const r = await rogue(page);
+  expect(r).toMatchObject({ holes: before.holes, lap: before.lap, toPar: before.toPar, status: 'playing', credit: before.credit, active: before.active });
+  expect(r.bag).toEqual(before.bag);
   expect(errors).toEqual([]);
 });

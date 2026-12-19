@@ -26,17 +26,7 @@ export function bindMediumHud(session: Session): { update(): void } {
       const s = session,
         taken = s.stroke - 1,
         dists = s.flagDistances();
-      const rows: FlagRow[] = s.flags.map((flag, i) => {
-        const next = taken + 1,
-          over = next - flag.target;
-        return {
-          flag,
-          dist: dists[i].dist,
-          plays: dists[i].plays,
-          left: Math.max(0, flag.target - taken),
-          grit: over > 0 ? -over : next === 1 ? 2 : over < 0 ? 1 : 0,
-        };
-      });
+      const rows: FlagRow[] = s.flags.map((flag, i) => ({ flag, dist: dists[i].dist, plays: dists[i].plays, left: Math.max(0, flag.target - taken) }));
       ui.setFlags(rows, s.targetIndex, s.medium!);
       const L = currentHintLabels();
       ui.setShape(s.shape, !s.putting && !!s.clubs[s.clubIndex]?.shapes && s.state === `address`, L.shape, L.target);

@@ -1,5 +1,10 @@
 # Medium Golf: game design v1
 
+> **Superseded in part (Dec 2026).** The built game dropped grit, coins and drafts. The bag is
+> one wedge (full, punch, flop) and a putter; a bonus flag sunk within its target pays an extra
+> power-up pick; the run is the endless three-hole roguelike in `docs/roguelike.md`, lost when
+> the run goes over par. Sections below that describe grit and the long bag are the earlier plan.
+
 Working title. A browser 3D golf roguelite, forked from the golf game's Arcade mode. Research
 behind each decision: `design/roguelite-research.md`. Art: stylised low-poly, every model built
 in Sculta.

@@ -32,7 +32,7 @@ export function createFlags(course: Course): Flag {
   if (!flags?.length) return createFlag(course);
   const all = flags.map(f => {
     const st = tierStyle(f.tier);
-    return createFlag(course, { pin: f.pin, cloth: st.cloth, ink: st.ink, target: f.target, prize: f.prize.label, prizeKind: f.prize.kind });
+    return createFlag(course, { pin: f.pin, cloth: st.cloth, ink: st.ink, target: f.target, prize: f.prize.kind === `none` ? `` : f.prize.label, prizeKind: f.prize.kind });
   });
   const group = new THREE.Group();
   for (const f of all) group.add(f.group);
@@ -68,7 +68,7 @@ function clothTexture(look: FlagLook): THREE.CanvasTexture {
   return t;
 }
 
-/** The prize over the cup: a small icon (coin, grit, draft card) and its words, on a tag. */
+/** The prize over the cup: a small icon (two cards: a power-up pick) and its words, on a tag. */
 function prizeSprite(look: FlagLook): THREE.Sprite {
   const c = document.createElement(`canvas`);
   c.width = 320;
@@ -84,28 +84,7 @@ function prizeSprite(look: FlagLook): THREE.Sprite {
   // the icon
   const cx = 50,
     cy = c.height / 2;
-  if (look.prizeKind === `coins`) {
-    g.fillStyle = `#e7b427`;
-    g.beginPath();
-    g.arc(cx, cy, 24, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = `#8a6410`;
-    g.lineWidth = 4;
-    g.stroke();
-    g.fillStyle = `#8a6410`;
-    g.font = `bold 28px Georgia, serif`;
-    g.textAlign = `center`;
-    g.textBaseline = `middle`;
-    g.fillText(`c`, cx, cy + 1);
-  } else if (look.prizeKind === `grit`) {
-    g.fillStyle = `#e05a3a`;
-    g.beginPath();
-    g.moveTo(cx, cy - 26);
-    g.lineTo(cx + 22, cy + 20);
-    g.lineTo(cx - 22, cy + 20);
-    g.closePath();
-    g.fill();
-  } else {
+  {
     g.fillStyle = `#f4f1e8`;
     g.strokeStyle = look.cloth;
     g.lineWidth = 4;
@@ -188,10 +167,13 @@ uniform float uTime, uSpeed;`)
     stick.position.y = 1.61;
     cloth.scale.set(1.8, 1.8, 1);
     pivot.position.y = 2.85;
-    const tag = prizeSprite(look);
-    tag.scale.set(2.8, 0.84, 1);
-    tag.position.y = 3.85;
-    group.add(tag);
+    // (no tag over a flag with no prize: Home plays for par)
+    if (look.prize) {
+      const tag = prizeSprite(look);
+      tag.scale.set(2.8, 0.84, 1);
+      tag.position.y = 3.85;
+      group.add(tag);
+    }
   }
   return {
     group,

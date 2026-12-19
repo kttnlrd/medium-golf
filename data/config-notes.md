@@ -507,13 +507,12 @@ Arcade's enemies and combat (`src/game/enemies/`, `docs/enemies.md`, branch arc/
 - `sounds`: `falloffM` and each sound's gain.
 
 ## medium
-Medium Golf's fun test (M0; `src/game/medium.ts`, `design/medium-golf-design.md`).
+Medium Golf (`src/game/medium.ts`, `src/game/rogue.ts`, `docs/roguelike.md`).
 - `title`, `tagline`: the title card's words.
-- `clubs`: the bag, 110 m down to 20 m (design 3.2), each `{ id, name, carry, ballSpeed, launchDeg, backspinRpm, shapes }`; `shapes.punch` (low, about 80 % of the carry, 0.6× the launch and spin, it runs) and `shapes.flop` (high, about 75 %, 1.5× the launch, 1.25× the spin, it stops) each `{ carry, ballSpeed, launchDeg, backspinRpm }`. The ball speeds were fitted with BallSim on flat fairway, full power, no wind, so each carry lands within 2 m (tests/unit/medium.test.ts). The putter has no shapes.
+- `clubs`: the bag: one wedge (65 m) and the putter, each `{ id, name, carry, ballSpeed, launchDeg, backspinRpm, shapes }`; `shapes.punch` (low, about 80 % of the carry, 0.6× the launch and spin, it runs) and `shapes.flop` (high, about 75 %, 1.5× the launch, 1.25× the spin, it stops) each `{ carry, ballSpeed, launchDeg, backspinRpm }`. The ball speeds were fitted with BallSim on flat fairway, full power, no wind, so each carry lands within 2 m (tests/unit/medium.test.ts). The putter has no shapes.
 - `clubScale`: the smaller clubs' look (shaft, head; not used in M0).
-- `grit`: the stroke bank (design 2.2): `start` 8, `max` 12, `under` (+1 a hole under a flag's target), `ace` (+2 a hole-in-one); a stroke over the target costs 1.
+- `rogue`: the roguelike run (docs/roguelike.md): `offers` (power-ups on the card), `wear` (durability lost a swing, more for a mishit or from sand), `newClubAt` (New Club is always offered at or under this), `sprayDeg` (a worn-out club's widest spray), `doublePower` (Double Power's ball-speed factor: 1.5 carries a full wedge about twice as far, tests/unit/rogueSession.test.ts), `magnet` (Magnet Hole's cup radius and capture-speed factors), `roughPerLap` and `minRough` (each lap's rough), `targets` (`count`, disc `radius` and `height`, clearances from the tee, the cups, each other and the shore, and `reach`: within this of the tee or the fairway's line, with no tree across the line).
 - `pickUpOver`: a hole is picked up at the Home target + this (4).
-- `flagMinApart`, `padMinAcross`, `cupPadEdge`, `hazardCupClear`, `fairwaySlopeMax`, `par`: the flag holes' validator rules (docs/course-format.md, Rules, `flags`).
+- `flagMinApart`, `padMinAcross`, `cupPadEdge`, `hazardCupClear`, `fairwaySlopeMax`, `par`: the flag holes' validator rules (`par`: each par's length range in metres, for the wedge bag; the ranges overlap and the designer picks) (docs/course-format.md, Rules, `flags`).
 - `tiers`: each flag tier's `name`, `cloth` and `ink` colours (the 3D flag, the caddie card, the minimap).
-- `homeCoins`: the Home flag's coins: `base` 3, `perUnder` +2 a stroke under.
 - `toastSeconds`: how long the prize toast shows.

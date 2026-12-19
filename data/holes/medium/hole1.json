@@ -1,6 +1,6 @@
 {
   "number": 1,
-  "par": 3,
+  "par": 4,
   "notes": "Tiered Cake, par 3, about 90 m uphill: three terraces rising to the big Home green on the top tier. Blue sits on the middle tier out right past a sprinkler; Gold on a tiny perch above the top tier, behind two barrels.",
   "seed": 4101,
   "tee": { "x": 0, "z": 0 },
@@ -67,8 +67,8 @@
       "id": "home",
       "tier": "home",
       "pin": { "x": 2, "z": -90 },
-      "target": 3,
-      "prize": { "kind": "coins", "amount": 3, "label": "3 coins" }
+      "target": 4,
+      "prize": { "kind": "none", "label": "Par" }
     },
     {
       "id": "blue",
@@ -76,7 +76,7 @@
       "pin": { "x": 26, "z": -55 },
       "green": { "x": 26, "z": -55, "rx": 6.5, "rz": 5.5 },
       "target": 2,
-      "prize": { "kind": "draft", "label": "Common draft" }
+      "prize": { "kind": "pick", "label": "Extra pick" }
     },
     {
       "id": "gold",
@@ -84,7 +84,7 @@
       "pin": { "x": -25, "z": -103 },
       "green": { "x": -25, "z": -103, "rx": 4.5, "rz": 4.2 },
       "target": 2,
-      "prize": { "kind": "grit", "amount": 2, "label": "+2 grit" }
+      "prize": { "kind": "pick", "label": "Extra pick" }
     }
   ]
 }

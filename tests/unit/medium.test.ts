@@ -1,11 +1,10 @@
-// Medium Golf's fun test (M0): the clubs' carries (full, punch, flop), the flag rules (target,
-// prize, grit, the hole-in-one, the pick-up), every cup taking the ball, the first flag sunk
+// Medium Golf's holes: the wedge's carries (full, punch, flop), the flag rules (target, the
+// extra pick, the hole-in-one, the pick-up), every cup taking the ball, the first flag sunk
 // ending the hole, the target and shape controls, the hole files' flag rules, and the bot:
 // Home parred reliably, the same seed giving the same round.
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { CONFIG } from '../../src/config';
 import { BallSim } from '../../src/game/ball';
 import { MEDIUM_CLUBS, shotParams, type ShotShape } from '../../src/game/clubs';
 import { buildCourse } from '../../src/game/course';
@@ -36,9 +35,9 @@ function fly(club: string, shape: ShotShape): { carry: number; rest: number; ape
   return { carry, rest: -sim.position.z, apex };
 }
 
-describe('the Medium Golf clubs (design 3.2)', () => {
-  it('carry as the table says, 110 m down to 20 m, each shape within 2 m', () => {
-    expect(MEDIUM_CLUBS.map(c => c.carry)).toEqual([110, 95, 80, 65, 50, 35, 20, 0]);
+describe('the Medium Golf bag: one wedge and the putter', () => {
+  it('the wedge carries 65 m full, each shape within 2 m of its table', () => {
+    expect(MEDIUM_CLUBS.map(c => c.id)).toEqual(['wedge', 'putter']);
     for (const c of MEDIUM_CLUBS) {
       if (!c.shapes) continue;
       expect(Math.abs(fly(c.id, 'full').carry - c.carry), `${c.id} full`).toBeLessThan(2);
@@ -46,53 +45,42 @@ describe('the Medium Golf clubs (design 3.2)', () => {
     }
   });
   it('a punch flies low, a flop high', () => {
-    for (const id of ['m6i', 'stub']) {
-      const p = fly(id, 'punch'),
-        f = fly(id, 'full'),
-        h = fly(id, 'flop');
-      expect(p.apex).toBeLessThan(f.apex * 0.6);
-      expect(h.apex).toBeGreaterThan(f.apex);
-      // the flop stops close to where it lands, the punch runs
-      expect(h.rest - h.carry).toBeLessThan(p.rest - p.carry);
-    }
+    const p = fly('wedge', 'punch'),
+      f = fly('wedge', 'full'),
+      h = fly('wedge', 'flop');
+    expect(p.apex).toBeLessThan(f.apex * 0.6);
+    expect(h.apex).toBeGreaterThan(f.apex);
+    // the flop stops close to where it lands, the punch runs
+    expect(h.rest - h.carry).toBeLessThan(p.rest - p.carry);
   });
 });
 
-describe('the flag rules (design 2.1, 2.2)', () => {
+describe('the flag rules', () => {
   const hole = MEDIUM_HOLES[0],
     [home, blue] = flagsOf(hole);
-  it('at or under the target wins the prize; over wins nothing and costs grit', () => {
+  it('a bonus flag at or under its target pays an extra pick; over pays nothing', () => {
     const at = flagResult(hole, blue, blue.target);
     expect(at.won).toBe(true);
-    expect(at.prize?.label).toBe(blue.prize.label);
-    expect(at.gritDelta).toBe(0);
+    expect(at.prize?.kind).toBe('pick');
+    expect(at.picks).toBe(1);
     const over = flagResult(hole, blue, blue.target + 2);
     expect(over.won).toBe(false);
     expect(over.prize).toBeNull();
-    expect(over.gritDelta).toBe(-2);
+    expect(over.picks).toBe(0);
   });
-  it('under the target: +1 grit; Home pays 3 coins, +2 a stroke under', () => {
-    const under = flagResult(hole, home, home.target - 1);
-    expect(under.gritDelta).toBe(CONFIG.medium.grit.under);
-    expect(under.coins).toBe(3 + 2);
-    expect(flagResult(hole, home, home.target).coins).toBe(3);
+  it('Home plays for par: no prize, unless it is a hole-in-one', () => {
+    expect(flagResult(hole, home, home.target - 1).picks).toBe(0);
+    expect(flagResult(hole, home, 1).picks).toBe(1);
   });
-  it('a hole-in-one: +2 grit and the prize upgraded', () => {
+  it('a hole-in-one on a bonus flag pays two picks', () => {
     const ace = flagResult(hole, blue, 1);
     expect(ace.ace).toBe(true);
-    expect(ace.gritDelta).toBe(CONFIG.medium.grit.ace);
-    expect(ace.prize?.label).toMatch(/ace/);
+    expect(ace.picks).toBe(2);
   });
-  it('grit starts at 8, stays within 0 and 12; picking up is Home target + 4 for nothing', () => {
+  it('the prizes are recorded; picking up is Home target + 4 for nothing', () => {
     let st = createMedium(3);
-    expect(st.grit).toBe(8);
-    st = applyResult(st, flagResult(hole, home, 1), 0);
-    st = applyResult(st, flagResult(hole, home, 1), 1);
-    st = applyResult(st, flagResult(hole, home, 1), 2);
-    expect(st.grit).toBe(12);
-    st = applyResult(createMedium(1), flagResult(hole, home, 30), 0);
-    expect(st.grit).toBe(0);
-    expect(st.gritOut).toBe(true);
+    st = applyResult(st, flagResult(hole, blue, 2), 0);
+    expect(st.prizes.map(p => p.flagId)).toEqual(['blue']);
     expect(pickUpAt(hole)).toBe(home.target + 4);
     expect(flagResult(hole, home, pickUpAt(hole), true).prize).toBeNull();
   });
@@ -145,7 +133,7 @@ describe('a Medium Golf hole', () => {
     expect(s.medium!.prizes.map(p => p.flagId)).toEqual(['blue']);
     expect(s.scores[0]).toBe(s.lastFlag!.strokes);
   });
-  it('over the target: the flag ends the hole for no prize, grit paid', () => {
+  it('over the target: the flag ends the hole for no prize', () => {
     const s = session(0, 'blue', 3);
     // two feeble putts, then in
     putt(s, 0.04);
@@ -156,7 +144,6 @@ describe('a Medium Golf hole', () => {
     expect(s.lastFlag!.strokes).toBeGreaterThan(2);
     expect(s.lastFlag?.won).toBe(false);
     expect(s.medium!.prizes).toEqual([]);
-    expect(s.medium!.grit).toBe(8 - (s.lastFlag!.strokes - 2));
   });
   it('G cycles the flag aimed at (the pin, distances follow); F the shot shape', () => {
     const s = session(0, 'home', 0);

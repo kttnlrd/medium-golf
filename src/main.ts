@@ -77,7 +77,7 @@ const stage = createStage(),
   hudView = bindHud(hud, session),
   // Medium Golf: the caddie card, the shape button, the prize toast
   mediumHud = bindMediumHud(session),
-  rogueView = bindRogue(session, stage.scene),
+  rogueView = bindRogue(session, stage.scene, sound),
   // Arcade: the run's views and save; its seed from ?seed= (or the hook's), else a new one
   arcade = createArcadeHost(session, hud, {
     seed: genSeed !== null && gen !== `daily` ? genSeed : seeded ? seedFrom(1) : 1 + Math.floor(Math.random() * CONFIG[`arcade.run`].seedMax),

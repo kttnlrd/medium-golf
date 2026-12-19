@@ -12,14 +12,17 @@
 //   v2  the current SaveData below. Arcade added `run` (the run in progress) and `meta` (unlocks
 //       and run stats) to v2 without a version step: both are optional on read, so a v2 save
 //       from before Arcade reads as no run and a fresh meta (game/arcade/meta.ts).
+//       Medium Golf rounds (difficulty `medium`) came in the same way, each carrying its run
+//       (`round.rogue`, game/rogue.ts parseRogue); older builds read them as no round.
 import { emptyMeta, validMeta, validRunSave, type MetaSave, type RunSave } from './arcade/meta';
 import type { Difficulty } from './difficulty';
+import { parseRogue, type RogueState } from './rogue';
 import type { Surface, XZ } from './types';
 
 /** The schema version this build writes. */
 export const SAVE_VERSION = 2;
 
-const DIFFICULTIES: readonly Difficulty[] = [`casual`, `real`];
+const DIFFICULTIES: readonly Difficulty[] = [`casual`, `real`, `medium`];
 const LIES: readonly Surface[] = [`tee`, `fairway`, `rough`, `bunker`, `green`, `water`, `ob`];
 /** How many best rounds are kept, across difficulties. */
 export const BEST_ROUNDS_KEPT = 5;
@@ -42,6 +45,9 @@ export interface RoundSave {
   history: XZ[];
   /** When it was saved (ms since 1970). */
   savedAt: number;
+  /** Medium Golf: the roguelike run (its score, bag, lap and power-ups); a Medium Golf round
+   * without one is not kept. */
+  rogue?: RogueState;
 }
 
 /** A finished round, for the best-rounds list. */
@@ -114,6 +120,8 @@ export function validRound(v: unknown, holes: number | null = null): RoundSave |
   if (scores[v.hole] !== null || scores.slice(0, v.hole).some(s => s === null)) return null;
   const wind = isXZ(v.wind) ? { x: v.wind.x, z: v.wind.z } : { x: 0, z: 0 };
   const history = Array.isArray(v.history) ? v.history.filter(isXZ).slice(0, 100).map(p => ({ x: p.x, z: p.z })) : [];
+  const rogue = v.difficulty === `medium` ? parseRogue(v.rogue) : null;
+  if (v.difficulty === `medium` && (!rogue || rogue.status !== `playing`)) return null;
   return {
     difficulty: v.difficulty,
     hole: v.hole,
@@ -125,6 +133,7 @@ export function validRound(v: unknown, holes: number | null = null): RoundSave |
     wind,
     history,
     savedAt: isNum(v.savedAt) ? v.savedAt : 0,
+    ...(rogue ? { rogue } : {}),
   };
 }
 

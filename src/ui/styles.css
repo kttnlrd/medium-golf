@@ -763,6 +763,15 @@ body[data-difficulty="arcade"] #diff-note {
   width: 0;
   transition: width 0.15s;
 }
+/* the card never taller than the screen: on a short one (a phone sideways) it scrolls, so
+   its buttons and the run's picks stay in reach */
+#scorecard .sheet {
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
 #scorecard table {
   border-collapse: collapse;
   font-family: var(--serif);

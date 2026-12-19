@@ -7,14 +7,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { click, openManual, press, state, step, stepUntil, teeOff } from './helpers/hook';
 
 interface MediumState {
-  grit: number;
-  coins: number;
   prizes: { flagId: string; label: string }[];
   target: string;
   shape: string;
   clubKey: string;
   flags: { id: string; target: number; prize: string }[];
-  results: ({ flag: string; strokes: number; won: boolean; prize: string | null } | null)[];
+  results: ({ flag: string; strokes: number; won: boolean; prize: string | null; picks: number } | null)[];
   lastFlag: { flag: string; strokes: number; won: boolean; prize: string | null } | null;
 }
 const medium = async (page: Page): Promise<MediumState> => (await state(page)).medium as MediumState;
@@ -36,7 +34,6 @@ test('the title opens Medium Golf with ?mode=medium; the caddie card lists the f
   await teeOff(page);
   const m = await medium(page);
   expect(m.flags.map(f => f.id)).toEqual(['home', 'blue', 'gold']);
-  expect(m.grit).toBe(8);
   await expect(page.locator('#caddie')).toBeVisible();
   await expect(page.locator('#caddie li')).toHaveCount(3);
   await expect(page.locator('#caddie li.on')).toHaveAttribute('data-flag', 'home');
@@ -76,10 +73,11 @@ test('a bonus flag sunk within its target wins its prize; the first flag sunk en
   expect((await state(page)).scores[0]).toBe(m.lastFlag!.strokes);
   await expect(page.locator('#prize-toast')).toBeVisible();
   await expect(page.locator('#prize-toast')).toContainText('Prize won');
-  await expect(page.locator('#prize-toast')).toContainText('Common draft');
+  await expect(page.locator('#prize-toast')).toContainText('Extra pick');
+  expect(m.results[0]?.picks).toBe(1);
   await stepUntil(page, ['card']);
   await expect(page.locator('#sc-medium')).toContainText('Blue in');
-  await expect(page.locator('#sc-medium')).toContainText('Common draft');
+  await expect(page.locator('#sc-medium')).toContainText('Extra pick');
   expect(errors).toEqual([]);
 });
 
@@ -98,7 +96,7 @@ test('over its target a bonus flag still ends the hole, for no prize @medium', a
   expect(m.lastFlag!.strokes).toBeGreaterThan(2);
   expect(m.lastFlag?.won).toBe(false);
   expect(m.prizes).toEqual([]);
-  expect(m.grit).toBeLessThan(8);
+  expect(m.results[0]?.picks).toBe(0);
   await expect(page.locator('#prize-toast')).toContainText('No prize');
   expect(errors).toEqual([]);
 });

@@ -17,6 +17,7 @@
     "perf": "vitest run -c tests/perf/vitest.config.ts",
     "validate:holes": "vitest run tests/unit/holeValidate.test.ts",
     "perf:check": "node tests/perf/perf-check.mjs",
+    "rogue:report": "vitest run -c tests/sim/vitest.config.ts",
     "models": "node tools/sculta/build.mjs",
     "models:check": "node tools/sculta/build.mjs --check",
     "models:shots": "node tools/sculta/shots.mjs"

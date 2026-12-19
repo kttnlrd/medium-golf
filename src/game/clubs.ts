@@ -147,6 +147,8 @@ export function autoClubIndex(lie: Surface, distance: number, offGreen = Infinit
   if (lie === 'green') return putter;
   if (PUTT_FROM.has(lie) && offGreen <= CONFIG.flow.autoPutterFringe) return putter;
   const full = clubs.filter(c => c.carry > 0);
+  // (a bag with no full club left, Medium Golf's after the wedge breaks: the putter)
+  if (!full.length) return putter;
   let pick = full[0];
   for (const c of full) if (c.carry >= distance * CONFIG.flow.autoClubCarryFactor) pick = c;
   return clubs.indexOf(pick);

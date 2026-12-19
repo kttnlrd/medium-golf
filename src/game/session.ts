@@ -10,7 +10,7 @@ import { CLUBS, CLUB_BY_ID, MEDIUM_CLUBS, SHOT_SHAPES, accuracyFromMarker, accur
 import { buildCourse } from './course';
 import { isMedium, playRules, type Difficulty, type PlayRules } from './difficulty';
 import { MEDIUM_HOLES } from './holes/medium';
-import { advance, beginHole, clubsInBag, createRogue, durabilityOf, finishHole as rogueFinishHole, has, hitsTarget, hitTarget, holeForLap, netStrokes, pickPower, spray, targetsFor, toPar, toParText, wearClub as rogueWear, type RogueState, type Target } from './rogue';
+import { advance, beginHole, clubsInBag, copyRogue, createRogue, durabilityOf, finishHole as rogueFinishHole, has, hitsTarget, hitTarget, holeForLap, netStrokes, pickPower, spray, targetsFor, toPar, toParText, wearClub as rogueWear, type RogueState, type Target } from './rogue';
 import { applyResult, createMedium, flagResult, flagsOf, moreCups, pickUpAt, resultText, type FlagResult, type MediumState } from './medium';
 import { windRangeFor } from './style';
 import { HazardField } from './entities/field';
@@ -202,6 +202,8 @@ export interface RoundState {
   wind: XZ;
   /** Where each shot this hole was played from. */
   history: XZ[];
+  /** Medium Golf: the roguelike run as it stands (game/rogue.ts). */
+  rogue?: RogueState;
 }
 
 /** The enemies' names on a banner. */
@@ -361,7 +363,7 @@ export class Session {
   shape: ShotShape = `full`;
   /** The flag aimed at (the caddie's target): its index in the hole's flags. */
   targetIndex = 0;
-  /** The round's grit, coins and prizes (null outside Medium Golf). */
+  /** The round's flag results and prizes (null outside Medium Golf). */
   medium: MediumState | null = null;
   /** The last hole's result at its flag (the toast and the card), null before one. */
   lastFlag: FlagResult | null = null;
@@ -526,6 +528,7 @@ export class Session {
       wind: { ...this.wind },
       history: this.shotHistory.map(p => ({ x: p.x, z: p.z })),
       putting: this.putting,
+      ...(this.rogue ? { rogue: copyRogue(this.rogue) } : {}),
     };
   }
 
@@ -812,8 +815,12 @@ export class Session {
     this.difficulty = r.difficulty;
     this.rules = playRules(r.difficulty);
     if (isMedium(r.difficulty) && this.medium?.results.length !== holes.length) this.medium = createMedium(holes.length);
-    // (the run itself is not saved yet: a resumed round starts a new one)
-    if (isMedium(r.difficulty) ? !this.rogue : this.rogue) this.newRogue(r.difficulty);
+    // Medium Golf: the saved run, on its lap's holes (no run saved: a new one)
+    if (isMedium(r.difficulty) && r.rogue) {
+      this.rogueRng = mulberry32((r.rogue.seed ^ 0x9e3779b9 ^ Math.imul(r.rogue.holes + 1, 0x85ebca6b)) >>> 0);
+      this.setRogue(copyRogue(r.rogue));
+      this.holes = holes.map(h => holeForLap(h, r.rogue!.lap));
+    } else if (isMedium(r.difficulty) ? !this.rogue : this.rogue) this.newRogue(r.difficulty);
     this.scores = this.holes.map((_, i) => r.scores[i] ?? null);
     this.resumeWith = { ...r, scores: [...this.scores], ball: { ...r.ball }, wind: { ...r.wind }, history: r.history.map(p => ({ ...p })) };
     // the hole behind the title is the one to resume (an Arcade run's generated hole is not)
@@ -848,7 +855,8 @@ export class Session {
     if (this.rogue) {
       if (has(this.rogue, `calm`)) this.wind = { x: 0, z: 0 };
       this.targets = targetsFor(course);
-      this.setRogue({ ...this.rogue, credit: has(this.rogue, `head-start`) ? 1 : 0, hit: [], mulliganUsed: false });
+      // (a resumed hole keeps its targets hit and its Mulligan; a fresh one starts clean)
+      if (!this.resumeWith?.rogue) this.setRogue({ ...this.rogue, credit: has(this.rogue, `head-start`) ? 1 : 0, hit: [], mulliganUsed: false });
     } else this.targets = [];
     this.rogueSwing = null;
     this.rogueBall = null;
@@ -1141,7 +1149,7 @@ export class Session {
       // the score first: whoever hears the flow go to holed reads it on the card (the autosave)
       this.scores[this.holeIndex] = knocked ? Math.max(1, this.stroke - 1) : this.stroke;
       if (this.run) this.runHoleDone();
-      this.rogueHoleDone();
+      this.rogueHoleDone(this.flags[ball.cupIndex] ?? this.flags[0], false);
       // Medium Golf: the first flag sunk ends the hole and counts (the cup the ball dropped into)
       if (this.medium) this.mediumHoleDone(this.flags[ball.cupIndex] ?? this.flags[0], this.scores[this.holeIndex]!, false);
       this.flow.go(`holed`);
@@ -1192,7 +1200,7 @@ export class Session {
     this.scores[this.holeIndex] = max;
     this.record.length = 0;
     if (this.run) this.runHoleDone();
-    this.rogueHoleDone();
+    this.rogueHoleDone(this.flags[0], true);
     if (this.medium) this.mediumHoleDone(this.flags[0], this.scores[this.holeIndex]!, true);
     this.emit({ type: `banner`, text: `Picked up: max ${max}`, seconds: 2.5 });
     this.flow.go(`holed`);
@@ -1561,20 +1569,23 @@ export class Session {
     }
   }
 
-  /** The hole is done: its score with the credit off, the run's score; over par ends the run. */
-  private rogueHoleDone(): void {
+  /** The hole is done at `flag`: its score with the credit off, the run's score (over par ends
+   * the run), and the picks: one, more for a bonus flag sunk within its target (the net score). */
+  private rogueHoleDone(flag: HoleFlag, pickedUp: boolean): void {
     const r = this.rogue;
     if (!r) return;
-    const raw = this.scores[this.holeIndex] ?? this.stroke;
-    this.scores[this.holeIndex] = netStrokes(r, raw);
-    this.setRogue(rogueFinishHole(r, raw, this.hole.par));
+    const raw = this.scores[this.holeIndex] ?? this.stroke,
+      net = netStrokes(r, raw);
+    this.scores[this.holeIndex] = net;
+    this.setRogue(rogueFinishHole(r, raw, this.hole.par, flagResult(this.hole, flag, net, pickedUp).picks));
   }
 
   /** The card's pick: power-up `index` of the three on offer (or none), then the next hole. */
   roguePick(index: number): void {
     if (!this.rogue?.offers || this.flow.state !== `card`) return;
     this.setRogue(pickPower(this.rogue, index, MEDIUM_CLUBS));
-    this.rogueNext();
+    // a bonus flag's extra pick: the card stays open for the next
+    if (!this.rogue!.offers) this.rogueNext();
   }
 
   /** After the card: the next hole (round to the first again, a lap on, with less rough), or
@@ -1731,8 +1742,8 @@ export class Session {
     return c ? Math.max(this.rules.gimmeRadius, clubStats(r!, c).cupPull) : this.rules.gimmeRadius;
   }
 
-  /** Medium Golf: the hole ended at `flag` in `strokes` (or picked up): the result, grit,
-   * coins and the prize, and the toast. */
+  /** Medium Golf: the hole ended at `flag` in `strokes` (or picked up): the result, the prize
+   * (an extra pick) and the toast. */
   private mediumHoleDone(flag: HoleFlag, strokes: number, pickedUp: boolean): void {
     const r = flagResult(this.hole, flag, strokes, pickedUp);
     this.lastFlag = r;
