@@ -360,6 +360,7 @@
     "bunkerBlendEnd": 1.05,
     "waterDrop": 0.5,
     "bankHeight": 0.25,
+    "lagoonRim": 3,
     "bankRise": 0.6,
     "bankStart": 1.25,
     "bankEnd": 2.5,

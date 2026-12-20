@@ -152,7 +152,11 @@ export function schemaIssues(data: unknown): HoleIssue[] {
     if (!isObj(h.island)) bad('$.island', 'must be an object { rough }');
     else {
       num(h.island, 'rough', '$.island', { min: 4 });
-      known(h.island, '$.island', ['rough']);
+      known(h.island, '$.island', ['rough', 'lagoons']);
+      if (h.island.lagoons !== undefined) {
+        if (!Array.isArray(h.island.lagoons)) bad('$.island.lagoons', 'must be a list of ellipses');
+        else h.island.lagoons.forEach((l, i) => ellipse(l, `$.island.lagoons[${i}]`));
+      }
       if (h.water !== null) bad('$.water', 'must be null on an island hole (the sea is its water)');
     }
   }

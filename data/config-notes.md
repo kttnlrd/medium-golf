@@ -322,6 +322,7 @@ The golfer built in code (src/player/golfer.ts), posed with two-bone IK each fra
 - `terrain.greenBunkerEnd`: round a bunker the plane gives way from `bunkerBlendEnd` to this (multiples of the bunker's radii), and the putting surface ends there, so no bunker lip is on the green.
 - `terrain.bunkerDepth`, `terrain.bunkerBlendStart`, `terrain.bunkerBlendEnd`: bunker depth and blend.
 - `terrain.waterDrop`: water surface below the ground.
+- `terrain.lagoonRim`: on an island with `lagoons`, the metres of land always kept round the tee and every green.
 - `terrain.bankHeight`, `terrain.bankRise`, `terrain.bankStart`, `terrain.bankEnd`, `terrain.bankSoftness`, `terrain.bankCutoff`: water banks.
 - `terrain.bedDepth`, `terrain.bedStart`, `terrain.bedEnd`: water bed.
 - `terrain.waterSurfaceReach`, `terrain.waterSurfaceMargin`: where the water mesh is drawn.

@@ -1,0 +1,68 @@
+{
+  "number": 4,
+  "par": 3,
+  "notes": "Lagoon, par 3, about 85 m: the Home green is an island in the middle of a lagoon, and a ring of land runs round it. Lay up on the ring, then chip across the water. Blue and Gold sit on the far side of the ring.",
+  "seed": 4413,
+  "tee": { "x": 0, "z": 0 },
+  "teeBox": { "x": 0, "z": 1.5, "w": 8, "d": 6 },
+  "pin": { "x": 0, "z": -88 },
+  "green": { "x": 0, "z": -88, "rx": 9, "rz": 8.5 },
+  "greenSlope": { "back": 0.008, "side": 0 },
+  "fairway": {
+    "points": [
+      { "x": 0, "z": -36 },
+      { "x": 0, "z": -54 }
+    ],
+    "halfWidth": 9
+  },
+  "bunkers": [
+    { "x": -30, "z": -76, "rx": 3.4, "rz": 2.2, "rot": 0.6 },
+    { "x": 31, "z": -80, "rx": 3, "rz": 2, "rot": -0.3 },
+    { "x": 34, "z": -97, "rx": 3, "rz": 2, "rot": 0.2 },
+    { "x": 30, "z": -112, "rx": 3, "rz": 2, "rot": -0.3 },
+    { "x": -4, "z": -124, "rx": 3.4, "rz": 2.2, "rot": 0.1 }
+  ],
+  "water": null,
+  "island": {
+    "rough": 10,
+    "lagoons": [
+      { "x": 0, "z": -88, "rx": 25, "rz": 24 }
+    ]
+  },
+  "bounds": { "minX": -65, "maxX": 65, "minZ": -150, "maxZ": 14 },
+  "elevation": {
+    "mounds": [
+      { "x": 0, "z": -88, "rx": 12, "rz": 12, "h": 0.8, "flat": 0.6 }
+    ]
+  },
+  "rocks": [
+    { "x": -22, "z": -46, "r": 1.6 }
+  ],
+  "forest": { "count": 60, "thinRight": false },
+  "entities": [],
+  "flags": [
+    {
+      "id": "home",
+      "tier": "home",
+      "pin": { "x": 0, "z": -88 },
+      "target": 3,
+      "prize": { "kind": "none", "label": "Par" }
+    },
+    {
+      "id": "blue",
+      "tier": "blue",
+      "pin": { "x": -30, "z": -100 },
+      "green": { "x": -30, "z": -100, "rx": 4.4, "rz": 4.2 },
+      "target": 2,
+      "prize": { "kind": "pick", "label": "Extra pick" }
+    },
+    {
+      "id": "gold",
+      "tier": "gold",
+      "pin": { "x": 20, "z": -120 },
+      "green": { "x": 20, "z": -120, "rx": 4.2, "rz": 4 },
+      "target": 2,
+      "prize": { "kind": "pick", "label": "Extra pick" }
+    }
+  ]
+}

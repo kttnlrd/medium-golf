@@ -29,7 +29,7 @@ test('a first visit opens on Medium Golf, Arcade is a tap away, the choice is ke
   // M0: the fun test is the first visit's mode (Arcade before it)
   await expect(page.locator('#diff-medium')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#title-name')).toHaveText('Medium Golf');
-  await expect(page.locator('#t-holes')).toHaveText('3');
+  await expect(page.locator('#t-holes')).toHaveText('9');
   await page.evaluate(() => window.game!.click('diff-arcade'));
   await expect(page.locator('#diff-arcade')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#arcade-new')).toBeVisible();

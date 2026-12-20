@@ -167,7 +167,7 @@ export function rogueSweep(seeds: number[], maxHoles = 12, skill: BotSkill = COM
   const runs = seeds.map(seed => playRogueRun(seed, maxHoles, skill, opts)),
     survived = runs.map(r => r.survived).sort((a, b) => a - b),
     all = runs.flatMap(r => r.holes),
-    perHole = [1, 2, 3].map(h => {
+    perHole = MEDIUM_HOLES.map(x => x.number).map(h => {
       const hs = all.filter(x => x.hole === h),
         n = Math.max(1, hs.length),
         mean = (f: (x: (typeof hs)[number]) => number) => Math.round((hs.reduce((a, x) => a + f(x), 0) / n) * 100) / 100;

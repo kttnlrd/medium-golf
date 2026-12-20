@@ -1,57 +1,117 @@
 {
  "seeds": 20,
  "holes": 12,
- "secs": 832.7353439999999,
+ "secs": 508.8352,
  "runs": 20,
- "meanSurvived": 6.55,
- "medianSurvived": 10,
- "reachedCap": 0.45,
+ "meanSurvived": 6.25,
+ "medianSurvived": 8,
+ "reachedCap": 0.4,
  "perHole": [
   {
    "hole": 1,
    "par": 3,
-   "plays": 54,
-   "meanStrokes": 3.3,
-   "meanNet": 3.06,
-   "parOrBetter": 0.8,
-   "targetsPerHole": 0.02,
+   "plays": 28,
+   "meanStrokes": 3.25,
+   "meanNet": 3.14,
+   "parOrBetter": 0.79,
+   "targetsPerHole": 0.04,
    "waterPerHole": 0
   },
   {
    "hole": 2,
-   "par": 4,
-   "plays": 45,
-   "meanStrokes": 4.13,
-   "meanNet": 3.64,
-   "parOrBetter": 0.87,
-   "targetsPerHole": 0.09,
-   "waterPerHole": 0.2
+   "par": 3,
+   "plays": 22,
+   "meanStrokes": 3.14,
+   "meanNet": 2.73,
+   "parOrBetter": 0.91,
+   "targetsPerHole": 0,
+   "waterPerHole": 0.09
   },
   {
    "hole": 3,
-   "par": 2,
-   "plays": 43,
-   "meanStrokes": 2.14,
-   "meanNet": 1.84,
-   "parOrBetter": 0.93,
+   "par": 4,
+   "plays": 20,
+   "meanStrokes": 3.3,
+   "meanNet": 2.95,
+   "parOrBetter": 1,
+   "targetsPerHole": 0.05,
+   "waterPerHole": 0
+  },
+  {
+   "hole": 4,
+   "par": 3,
+   "plays": 12,
+   "meanStrokes": 3.25,
+   "meanNet": 2.67,
+   "parOrBetter": 0.83,
    "targetsPerHole": 0,
-   "waterPerHole": 0.02
+   "waterPerHole": 0.17
+  },
+  {
+   "hole": 5,
+   "par": 3,
+   "plays": 12,
+   "meanStrokes": 3.25,
+   "meanNet": 2.83,
+   "parOrBetter": 0.92,
+   "targetsPerHole": 0,
+   "waterPerHole": 0
+  },
+  {
+   "hole": 6,
+   "par": 3,
+   "plays": 12,
+   "meanStrokes": 3.08,
+   "meanNet": 2.83,
+   "parOrBetter": 0.75,
+   "targetsPerHole": 0,
+   "waterPerHole": 0
+  },
+  {
+   "hole": 7,
+   "par": 3,
+   "plays": 11,
+   "meanStrokes": 4,
+   "meanNet": 3.64,
+   "parOrBetter": 0.27,
+   "targetsPerHole": 0,
+   "waterPerHole": 0
+  },
+  {
+   "hole": 8,
+   "par": 2,
+   "plays": 10,
+   "meanStrokes": 2.1,
+   "meanNet": 1.9,
+   "parOrBetter": 0.8,
+   "targetsPerHole": 0,
+   "waterPerHole": 0
+  },
+  {
+   "hole": 9,
+   "par": 4,
+   "plays": 10,
+   "meanStrokes": 5.1,
+   "meanNet": 4.6,
+   "parOrBetter": 0.7,
+   "targetsPerHole": 0.1,
+   "waterPerHole": 0.7
   }
  ],
  "wedgesBroken": 0,
  "wedgeCurve": [
   91,
-  82,
-  79,
+  85,
+  80,
   72,
-  65,
-  61,
-  55,
-  47,
-  44,
-  49,
+  66,
   59,
-  76
+  51,
+  53,
+  47,
+  68,
+  62,
+  73
  ],
  "stuck": 0
 }

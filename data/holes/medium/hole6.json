@@ -1,0 +1,59 @@
+{
+  "number": 6,
+  "par": 3,
+  "notes": "The Spire, par 3, about 72 m: the Home green sits on top of a steep mountain, in reach from the raised tee. Hold the summit with one shot; anything short rolls back down to the foot and you chip back up. Blue waits on a ledge part way up, Gold at the mountain's foot on the far side.",
+  "seed": 4615,
+  "tee": { "x": 0, "z": 0 },
+  "teeBox": { "x": 0, "z": 1.5, "w": 8, "d": 6 },
+  "pin": { "x": 0, "z": -72 },
+  "green": { "x": 0, "z": -72, "rx": 7.5, "rz": 7 },
+  "greenSlope": { "back": 0.004, "side": 0 },
+  "fairway": {
+    "points": [
+      { "x": 0, "z": -22 },
+      { "x": 0, "z": -40 }
+    ],
+    "halfWidth": 8
+  },
+  "bunkers": [
+    { "x": -10, "z": -38, "rx": 3, "rz": 2, "rot": 0.5 }
+  ],
+  "water": null,
+  "island": { "rough": 8 },
+  "bounds": { "minX": -55, "maxX": 55, "minZ": -115, "maxZ": 14 },
+  "elevation": {
+    "tee": 1.5,
+    "mounds": [
+      { "x": 0, "z": -72, "rx": 25, "rz": 25, "h": 8.5, "flat": 0.46 },
+      { "x": 14, "z": -55, "rx": 6, "rz": 5, "h": 3.5, "flat": 0.6 }
+    ]
+  },
+  "rocks": [],
+  "forest": { "count": 60, "thinRight": false },
+  "entities": [],
+  "flags": [
+    {
+      "id": "home",
+      "tier": "home",
+      "pin": { "x": 0, "z": -72 },
+      "target": 3,
+      "prize": { "kind": "none", "label": "Par" }
+    },
+    {
+      "id": "blue",
+      "tier": "blue",
+      "pin": { "x": 15, "z": -54 },
+      "green": { "x": 15, "z": -54, "rx": 4, "rz": 4 },
+      "target": 2,
+      "prize": { "kind": "pick", "label": "Extra pick" }
+    },
+    {
+      "id": "gold",
+      "tier": "gold",
+      "pin": { "x": -24, "z": -94 },
+      "green": { "x": -24, "z": -94, "rx": 4.2, "rz": 4 },
+      "target": 3,
+      "prize": { "kind": "pick", "label": "Extra pick" }
+    }
+  ]
+}

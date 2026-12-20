@@ -1,0 +1,59 @@
+{
+  "number": 9,
+  "par": 4,
+  "notes": "Knife Edge, par 4, about 150 m: a narrow spine of land with the sea dropping away on both sides. Every shot has to stay on the ridge. Blue is on a small shelf off the right side, Gold on a lower shelf left near the end.",
+  "seed": 4917,
+  "tee": { "x": 0, "z": 0 },
+  "teeBox": { "x": 0, "z": 1.5, "w": 8, "d": 6 },
+  "pin": { "x": 0, "z": -150 },
+  "green": { "x": 0, "z": -150, "rx": 9, "rz": 8 },
+  "greenSlope": { "back": 0.008, "side": 0 },
+  "fairway": {
+    "points": [
+      { "x": 0, "z": -35 },
+      { "x": 0, "z": -75 },
+      { "x": 0, "z": -110 }
+    ],
+    "halfWidth": 5
+  },
+  "bunkers": [
+    { "x": -7, "z": -140, "rx": 2.6, "rz": 2, "rot": 0.3 }
+  ],
+  "water": null,
+  "island": { "rough": 4 },
+  "bounds": { "minX": -45, "maxX": 45, "minZ": -180, "maxZ": 14 },
+  "elevation": {
+    "mounds": [
+      { "x": 0, "z": -78, "rx": 10, "rz": 84, "h": 7, "flat": 0.5 },
+      { "x": 0, "z": -150, "rx": 13, "rz": 12, "h": 6, "flat": 0.5 }
+    ]
+  },
+  "rocks": [],
+  "forest": { "count": 30, "thinRight": false },
+  "entities": [],
+  "flags": [
+    {
+      "id": "home",
+      "tier": "home",
+      "pin": { "x": 0, "z": -150 },
+      "target": 4,
+      "prize": { "kind": "none", "label": "Par" }
+    },
+    {
+      "id": "blue",
+      "tier": "blue",
+      "pin": { "x": 13, "z": -72 },
+      "green": { "x": 13, "z": -72, "rx": 4.2, "rz": 4 },
+      "target": 3,
+      "prize": { "kind": "pick", "label": "Extra pick" }
+    },
+    {
+      "id": "gold",
+      "tier": "gold",
+      "pin": { "x": -12, "z": -128 },
+      "green": { "x": -12, "z": -128, "rx": 4.2, "rz": 4 },
+      "target": 3,
+      "prize": { "kind": "pick", "label": "Extra pick" }
+    }
+  ]
+}

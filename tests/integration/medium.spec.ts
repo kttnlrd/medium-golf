@@ -30,7 +30,7 @@ test('the title opens Medium Golf with ?mode=medium; the caddie card lists the f
   const errors = await openManual(page, 'mode=medium');
   await expect(page.locator('#diff-medium')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#title-name')).toHaveText('Medium Golf');
-  await expect(page.locator('#t-holes')).toHaveText('3');
+  await expect(page.locator('#t-holes')).toHaveText('9');
   await teeOff(page);
   const m = await medium(page);
   expect(m.flags.map(f => f.id)).toEqual(['home', 'blue', 'gold']);

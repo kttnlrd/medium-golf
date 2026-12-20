@@ -121,7 +121,13 @@ export interface Hole {
   water: Ellipse | null;
   /** The hole is an island in the sea: `rough` is the metres of rough between the hole's own
    * shapes (tee, fairway, greens, bunkers, hazards) and the shore. Less rough is a harder hole. */
-  island?: { rough: number };
+  island?: {
+    rough: number;
+    /** Sea cut into the island (a gap to chip over, a lagoon round a green): the sea's water
+     * inside each ellipse. The tee, the green and the flags' pads stay dry, with a rim of land
+     * (terrain.lagoonRim) round each. */
+    lagoons?: Ellipse[];
+  };
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   /** Hills, hollows, ridges and the tee's and green's heights; none: the gentle noise alone. */
   elevation?: Elevation;

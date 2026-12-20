@@ -170,22 +170,23 @@ describe('a Medium Golf hole', () => {
 
 describe('the fun test holes', () => {
   const dir = resolve(__dirname, '../../data/holes/medium');
-  it('three holes, 40 to 180 m, par 2 to 4, three distinct flags each, valid', () => {
-    expect(MEDIUM_HOLES).toHaveLength(3);
-    for (const f of readdirSync(dir)) {
+  it('nine holes, 40 to 180 m, par 2 to 4, three distinct flags each, valid', () => {
+    expect(MEDIUM_HOLES).toHaveLength(9);
+    expect(MEDIUM_HOLES.map(h => h.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    for (const f of readdirSync(dir).filter(f => f.endsWith('.json'))) {
       const hole = parseHole(JSON.parse(readFileSync(resolve(dir, f), 'utf8')), f);
       expect(validateHole(hole), f).toEqual([]);
       expect(hole.flags).toHaveLength(3);
       expect(new Set(hole.flags!.map(x => x.tier)).size).toBe(3);
       expect(hole.par).toBeGreaterThanOrEqual(2);
       expect(hole.par).toBeLessThanOrEqual(4);
-      // dense, within the hazard budget (design 3.3): 1 per 15 m of the Home flag's length + 1
-      // a bonus flag; a dangerous one (the car road) counts 2
+      // within the hazard budget (design 3.3): 1 per 15 m of the Home flag's length + 1 a bonus
+      // flag; a dangerous one (the car road) counts 2. A cap, not a quota: on the gimmick holes
+      // (docs/hole-gimmicks.md) the ground is the hazard
       const len = Math.hypot(hole.pin.x - hole.tee.x, hole.pin.z - hole.tee.z),
         budget = Math.floor(len / 15) + hole.flags!.length - 1,
         hazards = (hole.entities ?? []).reduce((n, e) => n + (e.type === 'car_road' ? 2 : 1), 0);
       expect(hazards, f).toBeLessThanOrEqual(budget);
-      expect(hazards, f).toBeGreaterThanOrEqual(budget - 1);
     }
   });
   it('the validator refuses flags too close together, and a bonus flag without its green', () => {
@@ -212,7 +213,7 @@ describe('the bot (M0 evidence: tests/sim/mediumBot.ts)', () => {
       }
       expect(made, `hole ${hole.number}: Home parred ${made}/${n}`).toBeGreaterThanOrEqual(n / 2);
     });
-  }, 300_000);
+  }, 600_000);
   it('the same seed plays the same round (the same state at the end)', () => {
     const a = playMediumHole(7, 1, 'gold'),
       b = playMediumHole(7, 1, 'gold');

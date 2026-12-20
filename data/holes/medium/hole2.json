@@ -1,105 +1,71 @@
 {
   "number": 2,
-  "par": 4,
-  "notes": "Switchback, par 4, about 158 m: from a high tee down a hillside that turns right past a pine wood, across a road, to the Home green at the bottom. Gold is the cliff short cut: a ledge pad over a sandy gully. Blue waits past the corner, down left behind sand and a sprinkler.",
-  "seed": 4202,
+  "par": 3,
+  "notes": "Stepping Stones, par 3, about 95 m: three islands in a row. Chip from the tee island to the middle stone, then over the second channel to the Home green. Blue and Gold sit on islets of their own.",
+  "seed": 4211,
   "tee": { "x": 0, "z": 0 },
   "teeBox": { "x": 0, "z": 1.5, "w": 8, "d": 6 },
-  "pin": { "x": 72, "z": -112 },
-  "green": { "x": 70, "z": -111, "rx": 13, "rz": 10, "rot": -0.3 },
-  "greenSlope": { "back": 0.014, "side": -0.006 },
+  "pin": { "x": 0, "z": -95 },
+  "green": { "x": 0, "z": -95, "rx": 10, "rz": 9 },
+  "greenSlope": { "back": 0.008, "side": 0 },
   "fairway": {
     "points": [
-      { "x": 0, "z": -14 },
-      { "x": 0, "z": -40 },
-      { "x": 4, "z": -80 },
-      { "x": 24, "z": -100 },
-      { "x": 52, "z": -108 }
+      { "x": 0, "z": -30 },
+      { "x": 0, "z": -44 },
+      { "x": 0, "z": -58 }
     ],
     "halfWidth": 9
   },
   "bunkers": [
-    { "x": 12, "z": -90, "rx": 4, "rz": 2.5, "rot": 0.7 },
-    { "x": 58, "z": -101, "rx": 4, "rz": 2.4, "rot": -0.2 },
-    { "x": 82, "z": -118, "rx": 3.8, "rz": 2.4, "rot": 0.4 },
-    { "x": -10, "z": -114, "rx": 3.5, "rz": 2.4, "rot": 0.3 },
-    { "x": 33, "z": -58, "rx": 5, "rz": 3.5, "rot": 0.4 }
+    { "x": -9, "z": -50, "rx": 3, "rz": 2, "rot": 0.4 },
+    { "x": 12, "z": -102, "rx": 3.2, "rz": 2, "rot": -0.5 }
   ],
   "water": null,
-  "island": { "rough": 9 },
-  "bounds": { "minX": -40, "maxX": 105, "minZ": -145, "maxZ": 14 },
+  "island": {
+    "rough": 12,
+    "lagoons": [
+      { "x": 0, "z": -18, "rx": 46, "rz": 7 },
+      { "x": 0, "z": -72, "rx": 46, "rz": 9 },
+      { "x": 27, "z": -52, "rx": 12, "rz": 11 },
+      { "x": -26, "z": -108, "rx": 12, "rz": 11 }
+    ]
+  },
+  "bounds": { "minX": -60, "maxX": 60, "minZ": -130, "maxZ": 14 },
   "elevation": {
     "mounds": [
-      { "x": 0, "z": -10, "rx": 62, "rz": 85, "h": 24, "flat": 0.22 },
-      { "x": 56, "z": -44, "rx": 11, "rz": 10, "h": 11, "flat": 0.5 },
-      { "x": 32, "z": -58, "rx": 12, "rz": 9, "h": -5, "flat": 0.3 },
-      { "x": -9, "z": -62, "rx": 9, "rz": 8, "h": 5, "flat": 0.2 },
-      { "x": 30, "z": -110, "rx": 10, "rz": 7, "rot": 0.3, "h": 4.5, "flat": 0.2 },
-      { "x": -18, "z": -122, "rx": 12, "rz": 10, "h": -2, "flat": 0.4 },
-      { "x": 87, "z": -112, "rx": 7, "rz": 18, "h": 3, "flat": 0.3 }
+      { "x": 0, "z": -44, "rx": 18, "rz": 14, "h": 1.5, "flat": 0.5 },
+      { "x": 0, "z": -95, "rx": 16, "rz": 14, "h": 1.2, "flat": 0.5 }
     ]
   },
   "rocks": [
-    { "x": 15, "z": -30, "r": 2 },
-    { "x": -14, "z": -58, "r": 2.4 },
-    { "x": 92, "z": -95, "r": 2.2 }
+    { "x": -12, "z": -36, "r": 1.4 }
   ],
-  "forest": {
-    "count": 150,
-    "thinRight": false,
-    "clusters": [
-      { "x": 28, "z": -80, "r": 9, "n": 9, "s": 1.4, "kind": "pine" }
-    ]
-  },
+  "forest": { "count": 60, "thinRight": false },
   "entities": [
-    {
-      "id": "road-1",
-      "type": "car_road",
-      "x": 40,
-      "z": -95,
-      "params": {
-        "path": [40, -140, 40, -60],
-        "speed": 6,
-        "cars": 1
-      }
-    },
-    { "id": "barrel-1", "type": "barrel", "x": 64, "z": -100 },
-    { "id": "barrel-2", "type": "barrel", "x": 50, "z": -50 },
-    { "id": "tramp-1", "type": "trampoline", "x": 6, "z": -100 },
-    { "id": "sprinkler-1", "type": "sprinkler", "x": -4, "z": -104 },
-    {
-      "id": "gust-1",
-      "type": "gust_zone",
-      "x": 30,
-      "z": -60,
-      "params": { "radius": 16, "strength": 10, "period": 10, "phase": 4 }
-    },
-    { "id": "barrel-3", "type": "barrel", "x": 61, "z": -121 },
-    { "id": "sprinkler-2", "type": "sprinkler", "x": -8, "z": -104 },
-    { "id": "tramp-2", "type": "trampoline", "x": 40, "z": -108 }
+    { "id": "barrel-1", "type": "barrel", "x": 8, "z": -38 }
   ],
   "flags": [
     {
       "id": "home",
       "tier": "home",
-      "pin": { "x": 72, "z": -112 },
-      "target": 4,
+      "pin": { "x": 0, "z": -95 },
+      "target": 3,
       "prize": { "kind": "none", "label": "Par" }
-    },
-    {
-      "id": "gold",
-      "tier": "gold",
-      "pin": { "x": 56, "z": -44 },
-      "green": { "x": 56, "z": -44, "rx": 4.6, "rz": 4.2 },
-      "target": 2,
-      "prize": { "kind": "pick", "label": "Extra pick" }
     },
     {
       "id": "blue",
       "tier": "blue",
-      "pin": { "x": -16, "z": -124 },
-      "green": { "x": -16, "z": -124, "rx": 6.5, "rz": 5.5 },
-      "target": 3,
+      "pin": { "x": 27, "z": -52 },
+      "green": { "x": 27, "z": -52, "rx": 4.4, "rz": 4.2 },
+      "target": 2,
+      "prize": { "kind": "pick", "label": "Extra pick" }
+    },
+    {
+      "id": "gold",
+      "tier": "gold",
+      "pin": { "x": -26, "z": -108 },
+      "green": { "x": -26, "z": -108, "rx": 4.2, "rz": 4 },
+      "target": 2,
       "prize": { "kind": "pick", "label": "Extra pick" }
     }
   ]

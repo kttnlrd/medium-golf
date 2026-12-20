@@ -136,10 +136,22 @@ export function buildCourse(hole: Hole): Course {
           ...(hole.entities ?? []).filter(e => e.type !== 'gust_zone' && e.type !== 'car_road').map(e => (x: number, z: number) => Math.hypot(x - e.x, z - e.z) - 2.5),
         ]
       : [],
+    // the lagoons (sea cut into the island) and what they never cut: the tee and every green
+    lagoonDists = (island?.lagoons ?? []).map(l => {
+      const d = ellipseDistFn(l),
+        r = Math.min(l.rx, l.rz);
+      return (x: number, z: number) => (1 - d(x, z)) * r;
+    }),
+    keepParts = lagoonDists.length ? [shoreParts[1], ...shoreParts.slice(2, 3 + padGreens.length)] : [],
     shoreDist = (x: number, z: number): number => {
       let d = Infinity;
       for (const part of shoreParts) d = Math.min(d, part(x, z));
-      return d - island!.rough + 1.2 * noiseB(x * 0.06 + 17.3, z * 0.06 - 5.1);
+      d = d - island!.rough + 1.2 * noiseB(x * 0.06 + 17.3, z * 0.06 - 5.1);
+      if (!lagoonDists.length) return d;
+      for (const cut of lagoonDists) d = Math.max(d, cut(x, z));
+      let keep = Infinity;
+      for (const part of keepParts) keep = Math.min(keep, part(x, z));
+      return Math.min(d, keep - T.lagoonRim);
     },
     // the pond's distance (1 at its edge); on an island the sea counts as one great pond (an
     // island hole has no pond of its own: validate.ts)

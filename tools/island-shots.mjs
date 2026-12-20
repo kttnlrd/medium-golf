@@ -1,8 +1,9 @@
 // Screenshots of Medium Golf's island holes (check-only), into production/qa/evidence/island/:
-// each hole from the tee and from the air. npm run build:single first.
+// each hole from the tee and from the air (all of them, or the numbers given). npm run
+// build:single first.
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -16,7 +17,9 @@ const exe = (() => {
   }
 })();
 const browser = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'] });
-for (const n of [1, 2, 3]) {
+const only = process.argv.slice(2).map(Number);
+const holes = only.length ? only : readdirSync('data/holes/medium').filter(f => /^hole\d+\.json$/.test(f)).map(f => Number(f.match(/\d+/)[0])).sort((a, c) => a - c);
+for (const n of holes) {
   const hole = JSON.parse(readFileSync(`data/holes/medium/hole${n}.json`, 'utf8')),
     b = hole.bounds,
     cx = (hole.tee.x + hole.pin.x) / 2,

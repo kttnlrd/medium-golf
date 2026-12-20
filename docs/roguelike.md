@@ -5,7 +5,7 @@ Rules in `src/game/rogue.ts` (pure, tested in `tests/unit/rogue.test.ts`); numbe
 `src/game/session.ts` (tested through the session in `tests/unit/rogueSession.test.ts`); the
 screen is `src/view/rogue.ts`. The bag is one wedge (full, punch, flop) and the putter.
 
-- **Endless, at par or you lose.** The three island holes are played round and round. After
+- **Endless, at par or you lose.** The nine island holes, each built round one gimmick (`docs/hole-gimmicks.md`), are played round and round. After
   each hole the run's strokes are compared with its par: over par, the run is over. Strokes
   under par carry forward as a cushion.
 - **Laps.** Each time round, every hole has `roughPerLap` (3) metres less rough inside its

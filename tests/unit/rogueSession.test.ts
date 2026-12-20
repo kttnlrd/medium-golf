@@ -14,7 +14,7 @@ import { validRound } from '../../src/game/save';
 const STEP = 1 / 60,
   ROGUE = CONFIG.medium.rogue;
 
-function make(seed = 3, opts: { testPutt?: number; testFlag?: string } = {}): { s: Session; events: SessionEvent[] } {
+function make(seed = 3, opts: { testPutt?: number; testFlag?: string; holes?: typeof MEDIUM_HOLES } = {}): { s: Session; events: SessionEvent[] } {
   const streams = seededStreams(seed),
     wind = streams(`wind`);
   const s = new Session({ difficulty: `medium`, holes: MEDIUM_HOLES, random: { wind: () => wind, ball: streams(`ball`), entities: () => streams(`entities`) }, ...opts });
@@ -148,7 +148,8 @@ describe('the run in the session', () => {
   });
 
   it('the card: Dead Calm, Magnet Hole and Head Start play on the next hole; the third rolls round to the first with less rough', () => {
-    const { s } = make(5, { testPutt: 0.6, testFlag: `home` });
+    // a three-hole course, so the lap comes round after the third
+    const { s } = make(5, { testPutt: 0.6, testFlag: `home`, holes: MEDIUM_HOLES.slice(0, 3) });
     const putt = (): void => {
       expect(toAddress(s)).toBe(`address`);
       swing(s, s.putt!.pin * 1.15);
