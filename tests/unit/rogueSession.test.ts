@@ -116,10 +116,14 @@ describe('the run in the session', () => {
   });
 
   it('Double Power: the same full swing carries about twice as far', () => {
+    // on hole 1 with its hills, trees, rocks and props taken away and no wind: nothing the
+    // longer ball meets cuts its carry short
+    const level = [{ ...MEDIUM_HOLES[0], elevation: undefined, forest: { count: 0, thinRight: false }, rocks: [], entities: [] }, ...MEDIUM_HOLES.slice(1)];
     const carry = (powers: PowerId[]): number => {
-      const { s } = make();
+      const { s } = make(3, { holes: level });
       toAddress(s);
       force(s, powers);
+      Object.assign(s.wind, { x: 0, z: 0 }); // the ball holds this wind: no wind to bend the longer flight more
       return swing(s, 1, s.yaw);
     };
     const plain = carry([]),

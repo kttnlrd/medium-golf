@@ -9,7 +9,7 @@ import { BallSim } from '../../src/game/ball';
 import { MEDIUM_CLUBS, shotParams, type ShotShape } from '../../src/game/clubs';
 import { buildCourse } from '../../src/game/course';
 import { MEDIUM_HOLES } from '../../src/game/holes/medium';
-import { flagIssues, parseHole, validateHole } from '../../src/game/holes/validate';
+import { flagIssues, holeLength, parseHole, validateHole } from '../../src/game/holes/validate';
 import { applyResult, createMedium, flagResult, flagsOf, pickUpAt } from '../../src/game/medium';
 import { seededStreams } from '../../src/game/rng';
 import { Session } from '../../src/game/session';
@@ -183,7 +183,7 @@ describe('the fun test holes', () => {
       // within the hazard budget (design 3.3): 1 per 15 m of the Home flag's length + 1 a bonus
       // flag; a dangerous one (the car road) counts 2. A cap, not a quota: on the gimmick holes
       // (docs/hole-gimmicks.md) the ground is the hazard
-      const len = Math.hypot(hole.pin.x - hole.tee.x, hole.pin.z - hole.tee.z),
+      const len = holeLength(hole),
         budget = Math.floor(len / 15) + hole.flags!.length - 1,
         hazards = (hole.entities ?? []).reduce((n, e) => n + (e.type === 'car_road' ? 2 : 1), 0);
       expect(hazards, f).toBeLessThanOrEqual(budget);

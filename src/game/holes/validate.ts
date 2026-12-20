@@ -193,10 +193,10 @@ export function schemaIssues(data: unknown): HoleIssue[] {
   }
   // the hole's shape in height: the tee's and green's heights and mounds (hills, hollows, ridges)
   if (h.elevation !== undefined) {
-    if (!isObj(h.elevation)) bad('$.elevation', 'must be an object { tee?, green?, mounds? }');
+    if (!isObj(h.elevation)) bad('$.elevation', 'must be an object { tee?, green?, mounds?, ridges? }');
     else {
       const e = h.elevation;
-      known(e, '$.elevation', ['tee', 'green', 'mounds']);
+      known(e, '$.elevation', ['tee', 'green', 'mounds', 'ridges']);
       num(e, 'tee', '$.elevation', { optional: true });
       num(e, 'green', '$.elevation', { optional: true });
       if (e.mounds !== undefined) {
@@ -212,6 +212,21 @@ export function schemaIssues(data: unknown): HoleIssue[] {
             num(o, 'h', path);
             num(o, 'flat', path, { min: 0, optional: true });
             if (typeof o.flat === 'number' && o.flat > 0.9) bad(`${path}.flat`, 'must be at most 0.9');
+          });
+      }
+      if (e.ridges !== undefined) {
+        if (!Array.isArray(e.ridges)) bad('$.elevation.ridges', 'must be a list');
+        else
+          e.ridges.forEach((r, i) => {
+            const path = `$.elevation.ridges[${i}]`;
+            if (!isObj(r)) return bad(path, 'must be an object { points, halfWidth, h, flat? }');
+            known(r, path, ['points', 'halfWidth', 'h', 'flat']);
+            if (!Array.isArray(r.points) || r.points.length < 2) bad(`${path}.points`, 'must be a list of at least 2 points');
+            else r.points.forEach((p, j) => point(p, `${path}.points[${j}]`));
+            num(r, 'halfWidth', path, { min: 1 });
+            num(r, 'h', path);
+            num(r, 'flat', path, { min: 0, optional: true });
+            if (typeof r.flat === 'number' && r.flat > 0.9) bad(`${path}.flat`, 'must be at most 0.9');
           });
       }
     }

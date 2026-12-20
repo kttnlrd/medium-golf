@@ -42,3 +42,8 @@ holes survived, each hole's par-or-better rate, the wedge's wear hole by hole.
 Hole 1 is a par 3 at about 100 m (two wedges and a putt): the tightest par on the course, so a
 run cannot bank strokes cheaply there. With it at par 4 the bot banked a cushion every lap and
 94% of runs lasted 18 holes (19 Dec 2026).
+
+With the nine bent gimmick holes (20 Dec 2026) the bot survives a median 4 holes and 25% of
+runs reach 12 (it was 8 and 40% on the straight nine). Nothing gives an easy birdie to bank any
+more (Halfpipe used to), and Knife Edge, the ninth, is the wall: under half par it, with a ball
+in the sea most times.

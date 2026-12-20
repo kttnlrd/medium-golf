@@ -5,84 +5,85 @@
   "seed": 4101,
   "tee": { "x": 0, "z": 0 },
   "teeBox": { "x": 0, "z": 1.5, "w": 8, "d": 6 },
-  "pin": { "x": 2, "z": -90 },
-  "green": { "x": 2, "z": -89, "rx": 13, "rz": 10.5, "rot": 0.05 },
+  "pin": { "x": -36.1, "z": -76.5 },
+  "green": { "x": -35.1, "z": -76.2, "rx": 13, "rz": 10.5, "rot": -1.12 },
   "greenSlope": { "back": 0.012, "side": 0.004 },
   "fairway": {
     "points": [
-      { "x": 0, "z": -28 },
-      { "x": 1, "z": -55 },
-      { "x": 2, "z": -72 }
+      { "x": -0.5, "z": -28 },
+      { "x": -3.4, "z": -41.2 },
+      { "x": -9.2, "z": -53.6 },
+      { "x": -20.2, "z": -67.1 }
     ],
     "halfWidth": 10
   },
   "bunkers": [
-    { "x": -14, "z": -82, "rx": 4.5, "rz": 2.6, "rot": 0.5 },
-    { "x": 18, "z": -95, "rx": 3.5, "rz": 2.4, "rot": -0.4 },
-    { "x": -18, "z": -95, "rx": 3, "rz": 2, "rot": 0.9 }
+    { "x": -36.6, "z": -59, "rx": 4.5, "rz": 2.6, "rot": -0.55 },
+    { "x": -36.3, "z": -93.6, "rx": 3.5, "rz": 2.4, "rot": -1.68 },
+    { "x": -46.8, "z": -59.1, "rx": 3, "rz": 2, "rot": -0.38 }
   ],
   "water": null,
   "island": { "rough": 14 },
-  "bounds": { "minX": -55, "maxX": 55, "minZ": -135, "maxZ": 14 },
+  "bounds": { "minX": -98, "maxX": 56, "minZ": -138, "maxZ": 16 },
   "elevation": {
     "mounds": [
       { "x": 0, "z": 2, "rx": 10, "rz": 9, "h": 2, "flat": 0.5 },
-      { "x": 0, "z": -80, "rx": 66, "rz": 48, "h": 6.2, "flat": 0.7 },
-      { "x": 0, "z": -93, "rx": 50, "rz": 21, "h": 6.5, "flat": 0.55 },
-      { "x": -25, "z": -103, "rx": 9, "rz": 8, "h": 6, "flat": 0.5 },
-      { "x": 4, "z": -106, "rx": 20, "rz": 6, "h": 4, "flat": 0.3 },
-      { "x": -8, "z": -22, "rx": 9, "rz": 7, "rot": 0.4, "h": 4, "flat": 0.15 },
-      { "x": 9, "z": -30, "rx": 8, "rz": 7, "h": -3, "flat": 0.3 }
+      { "x": -27.9, "z": -70.2, "rx": 66, "rz": 48, "h": 6.2, "flat": 0.7, "rot": -1.02 },
+      { "x": -39.7, "z": -75.7, "rx": 50, "rz": 21, "h": 6.5, "flat": 0.55, "rot": -1.24 },
+      { "x": -53.3, "z": -53.5, "rx": 9, "rz": 8, "h": 6, "flat": 0.5, "rot": -1.41 },
+      { "x": -51.9, "z": -82.6, "rx": 20, "rz": 6, "h": 4, "flat": 0.3, "rot": -1.46 },
+      { "x": -8, "z": -21.7, "rx": 9, "rz": 7, "rot": 0.37, "h": 4, "flat": 0.15 },
+      { "x": 8, "z": -31.5, "rx": 8, "rz": 7, "h": -3, "flat": 0.3, "rot": -0.17 }
     ]
   },
   "rocks": [
-    { "x": 14, "z": -34, "r": 1.6 },
-    { "x": -17, "z": -42, "r": 2.2 },
-    { "x": 32, "z": -74, "r": 2.6 }
+    { "x": 12, "z": -37.2, "r": 1.6 },
+    { "x": -19.8, "z": -35.3, "r": 2.2 },
+    { "x": -3.6, "z": -92.2, "r": 2.6 }
   ],
   "forest": {
     "count": 140,
     "thinRight": false,
     "clusters": [
-      { "x": 36, "z": -96, "r": 8, "n": 6 }
+      { "x": -32.6, "z": -111.3, "r": 8, "n": 6 }
     ]
   },
   "entities": [
-    { "id": "sprinkler-1", "type": "sprinkler", "x": 17, "z": -50 },
-    { "id": "barrel-1", "type": "barrel", "x": -17, "z": -89 },
-    { "id": "barrel-2", "type": "barrel", "x": -21, "z": -88 },
-    { "id": "tramp-1", "type": "trampoline", "x": -13, "z": -58 },
+    { "id": "sprinkler-1", "type": "sprinkler", "x": 7.4, "z": -57 },
+    { "id": "barrel-1", "type": "barrel", "x": -42.5, "z": -58.6 },
+    { "id": "barrel-2", "type": "barrel", "x": -43.5, "z": -54.7 },
+    { "id": "tramp-1", "type": "trampoline", "x": -22.2, "z": -47.6 },
     {
       "id": "gust-1",
       "type": "gust_zone",
-      "x": 0,
-      "z": -70,
+      "x": -19.9,
+      "z": -64.2,
       "params": { "radius": 14, "strength": 9, "period": 9, "phase": 2 }
     },
-    { "id": "barrel-3", "type": "barrel", "x": 31, "z": -61 },
-    { "id": "sprinkler-2", "type": "sprinkler", "x": -9, "z": -30 }
+    { "id": "barrel-3", "type": "barrel", "x": 10.1, "z": -77.7 },
+    { "id": "sprinkler-2", "type": "sprinkler", "x": -9.7, "z": -28.4 }
   ],
   "flags": [
     {
       "id": "home",
       "tier": "home",
-      "pin": { "x": 2, "z": -90 },
+      "pin": { "x": -36.1, "z": -76.5 },
       "target": 3,
       "prize": { "kind": "none", "label": "Par" }
     },
     {
       "id": "blue",
       "tier": "blue",
-      "pin": { "x": 26, "z": -55 },
-      "green": { "x": 26, "z": -55, "rx": 6.5, "rz": 5.5 },
+      "pin": { "x": 11.5, "z": -67.6 },
+      "green": { "x": 11.5, "z": -67.6, "rx": 6.5, "rz": 5.5, "rot": -0.59 },
       "target": 2,
       "prize": { "kind": "pick", "label": "Extra pick" }
     },
     {
       "id": "gold",
       "tier": "gold",
-      "pin": { "x": -25, "z": -103 },
-      "green": { "x": -25, "z": -103, "rx": 4.5, "rz": 4.2 },
+      "pin": { "x": -53.3, "z": -53.5 },
+      "green": { "x": -53.3, "z": -53.5, "rx": 4.5, "rz": 4.2, "rot": -1.41 },
       "target": 2,
       "prize": { "kind": "pick", "label": "Extra pick" }
     }

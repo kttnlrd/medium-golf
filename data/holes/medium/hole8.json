@@ -5,49 +5,49 @@
   "seed": 4303,
   "tee": { "x": 0, "z": 0 },
   "teeBox": { "x": 0, "z": 1.5, "w": 8, "d": 6 },
-  "pin": { "x": 0, "z": -48 },
-  "green": { "x": 0, "z": -50, "rx": 10, "rz": 10 },
+  "pin": { "x": -26, "z": -33.8 },
+  "green": { "x": -28, "z": -33.9, "rx": 10, "rz": 10, "rot": -1.58 },
   "greenSlope": { "back": 0.008, "side": 0 },
   "fairway": {
     "points": [
-      { "x": 0, "z": -16 },
-      { "x": 0, "z": -32 }
+      { "x": -1.7, "z": -15.8 },
+      { "x": -11.2, "z": -28.4 }
     ],
     "halfWidth": 8
   },
   "bunkers": [
-    { "x": 14, "z": -48, "rx": 3.5, "rz": 2.2, "rot": -0.6 },
-    { "x": -15, "z": -66, "rx": 3.4, "rz": 2.2, "rot": 0.5 }
+    { "x": -25.2, "z": -47.8, "rx": 3.5, "rz": 2.2, "rot": -2.11 },
+    { "x": -34.8, "z": -16.8, "rx": 3.4, "rz": 2.2, "rot": -1.66 }
   ],
   "water": null,
   "island": { "rough": 5 },
-  "bounds": { "minX": -45, "maxX": 45, "minZ": -88, "maxZ": 14 },
+  "bounds": { "minX": -85, "maxX": 41, "minZ": -91, "maxZ": 14 },
   "elevation": {
     "tee": 8,
     "green": 0,
     "mounds": [
-      { "x": 0, "z": -48, "rx": 24, "rz": 22, "h": -8, "flat": 0.25 },
-      { "x": 0, "z": -48, "rx": 32, "rz": 30, "h": 3, "flat": 0.6 },
-      { "x": 1, "z": -74, "rx": 8, "rz": 7, "h": 8, "flat": 0.5 },
-      { "x": 16, "z": -26, "rx": 9, "rz": 7, "rot": -0.3, "h": 5, "flat": 0.2 },
-      { "x": -9, "z": -16, "rx": 14, "rz": 11, "rot": 0.3, "h": -4, "flat": 0.5 }
+      { "x": -26, "z": -33.8, "rx": 24, "rz": 22, "h": -8, "flat": 0.25, "rot": -1.51 },
+      { "x": -26, "z": -33.8, "rx": 32, "rz": 30, "h": 3, "flat": 0.6, "rot": -1.51 },
+      { "x": -49.8, "z": -24.6, "rx": 8, "rz": 7, "h": 8, "flat": 0.5, "rot": -2.45 },
+      { "x": 5.2, "z": -34.9, "rx": 9, "rz": 7, "rot": -1.02, "h": 5, "flat": 0.2 },
+      { "x": -10.2, "z": -12.6, "rx": 14, "rz": 11, "rot": -0.06, "h": -4, "flat": 0.5 }
     ]
   },
   "rocks": [
-    { "x": 18, "z": -8, "r": 1.8 },
-    { "x": -24, "z": -40, "r": 2 }
+    { "x": 17.9, "z": -9.3, "r": 1.8 },
+    { "x": -26.4, "z": -9.6, "r": 2 }
   ],
   "forest": { "count": 110, "thinRight": false },
   "entities": [
-    { "id": "tramp-1", "type": "trampoline", "x": 1, "z": -65 },
-    { "id": "barrel-1", "type": "barrel", "x": 17, "z": -56 },
-    { "id": "sprinkler-1", "type": "sprinkler", "x": -12, "z": -34 },
-    { "id": "barrel-2", "type": "barrel", "x": -14, "z": -58 },
+    { "id": "tramp-1", "type": "trampoline", "x": -42.8, "z": -30.7 },
+    { "id": "barrel-1", "type": "barrel", "x": -37.8, "z": -49.8 },
+    { "id": "sprinkler-1", "type": "sprinkler", "x": -19.3, "z": -19.4 },
+    { "id": "barrel-2", "type": "barrel", "x": -31.7, "z": -19.3 },
     {
       "id": "gust-1",
       "type": "gust_zone",
-      "x": 0,
-      "z": -26,
+      "x": -6.8,
+      "z": -24.3,
       "params": { "radius": 9, "strength": 7, "period": 8, "phase": 1 }
     }
   ],
@@ -55,23 +55,23 @@
     {
       "id": "home",
       "tier": "home",
-      "pin": { "x": 0, "z": -48 },
+      "pin": { "x": -26, "z": -33.8 },
       "target": 2,
       "prize": { "kind": "none", "label": "Par" }
     },
     {
       "id": "blue",
       "tier": "blue",
-      "pin": { "x": 22, "z": -48 },
-      "green": { "x": 22, "z": -48, "rx": 4.3, "rz": 4.1 },
+      "pin": { "x": -24.7, "z": -55.8 },
+      "green": { "x": -24.7, "z": -55.8, "rx": 4.3, "rz": 4.1, "rot": -1.51 },
       "target": 2,
       "prize": { "kind": "pick", "label": "Extra pick" }
     },
     {
       "id": "gold",
       "tier": "gold",
-      "pin": { "x": 1, "z": -74 },
-      "green": { "x": 1, "z": -74, "rx": 4.4, "rz": 4 },
+      "pin": { "x": -49.8, "z": -24.6 },
+      "green": { "x": -49.8, "z": -24.6, "rx": 4.4, "rz": 4, "rot": -2.45 },
       "target": 3,
       "prize": { "kind": "pick", "label": "Extra pick" }
     }

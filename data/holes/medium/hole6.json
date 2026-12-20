@@ -5,27 +5,27 @@
   "seed": 4615,
   "tee": { "x": 0, "z": 0 },
   "teeBox": { "x": 0, "z": 1.5, "w": 8, "d": 6 },
-  "pin": { "x": 0, "z": -72 },
-  "green": { "x": 0, "z": -72, "rx": 7.5, "rz": 7 },
+  "pin": { "x": -31, "z": -60 },
+  "green": { "x": -31, "z": -60, "rx": 7.5, "rz": 7, "rot": -1.12 },
   "greenSlope": { "back": 0.004, "side": 0 },
   "fairway": {
     "points": [
-      { "x": 0, "z": -22 },
-      { "x": 0, "z": -40 }
+      { "x": -1.3, "z": -21.9 },
+      { "x": -7.8, "z": -38.6 }
     ],
     "halfWidth": 8
   },
   "bunkers": [
-    { "x": -10, "z": -38, "rx": 3, "rz": 2, "rot": 0.5 }
+    { "x": -15.6, "z": -32, "rx": 3, "rz": 2 }
   ],
   "water": null,
   "island": { "rough": 8 },
-  "bounds": { "minX": -55, "maxX": 55, "minZ": -115, "maxZ": 14 },
+  "bounds": { "minX": -92, "maxX": 38, "minZ": -99, "maxZ": 14 },
   "elevation": {
     "tee": 1.5,
     "mounds": [
-      { "x": 0, "z": -72, "rx": 25, "rz": 25, "h": 8.5, "flat": 0.46 },
-      { "x": 14, "z": -55, "rx": 6, "rz": 5, "h": 3.5, "flat": 0.6 }
+      { "x": -31, "z": -60, "rx": 25, "rz": 25, "h": 8.5, "flat": 0.46, "rot": -1.12 },
+      { "x": -7.5, "z": -60.4, "rx": 6, "rz": 5, "h": 3.5, "flat": 0.6, "rot": -0.81 }
     ]
   },
   "rocks": [],
@@ -35,23 +35,23 @@
     {
       "id": "home",
       "tier": "home",
-      "pin": { "x": 0, "z": -72 },
+      "pin": { "x": -31, "z": -60 },
       "target": 3,
       "prize": { "kind": "none", "label": "Par" }
     },
     {
       "id": "blue",
       "tier": "blue",
-      "pin": { "x": 15, "z": -54 },
-      "green": { "x": 15, "z": -54, "rx": 4, "rz": 4 },
+      "pin": { "x": -5.9, "z": -60.3 },
+      "green": { "x": -5.9, "z": -60.3, "rx": 4, "rz": 4, "rot": -0.79 },
       "target": 2,
       "prize": { "kind": "pick", "label": "Extra pick" }
     },
     {
       "id": "gold",
       "tier": "gold",
-      "pin": { "x": -24, "z": -94 },
-      "green": { "x": -24, "z": -94, "rx": 4.2, "rz": 4 },
+      "pin": { "x": -53.6, "z": -41.6 },
+      "green": { "x": -53.6, "z": -41.6, "rx": 4.2, "rz": 4, "rot": -1.51 },
       "target": 3,
       "prize": { "kind": "pick", "label": "Extra pick" }
     }

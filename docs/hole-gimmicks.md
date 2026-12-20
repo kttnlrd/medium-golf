@@ -7,6 +7,23 @@ The ground is one height for each point (`course.heightAt`): no overhangs, tunne
 Gimmicks made of shape (mounds, hollows, ridges) are cheap; ones that need something to float
 or move need new engine work.
 
+## Shape: no straight holes
+
+No hole plays as a straight line (Harrison, 20 Dec 2026). Each bends, and the island bends with
+its fairway:
+
+| Hole | Bend |
+|---|---|
+| 1 Tiered Cake | the terraces curl left round the hill |
+| 2 Stepping Stones | zig right to the middle stone, zag left to the green |
+| 3 Halfpipe | an S: the trough (a curved `ridges` trough) swings right, left, right |
+| 4 Lagoon | curls left round the lagoon's rim |
+| 5 Ski Jump | dogleg right onto the ramp, then the jump |
+| 6 The Spire | climbs round the mountain from the left |
+| 7 Volcano | curls right to the cone |
+| 8 Punchbowl | hooks left off the high tee into the bowl |
+| 9 Knife Edge | the spine (a curved `ridges` ridge) snakes left, right, left |
+
 ## Harrison's
 
 | Gimmick | How | Status |

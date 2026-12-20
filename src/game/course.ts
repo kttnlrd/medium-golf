@@ -60,7 +60,10 @@ export function elevationFn(hole: Hole, E: Elevation | undefined = hole.elevatio
     ramp = tee !== 0 || green !== 0,
     g = hole.green,
     t0 = hole.teeBox,
-    mounds = (E.mounds ?? []).map(m => ({ h: m.h, dist: ellipseDistFn(m), flat: Math.min(0.9, Math.max(0, m.flat ?? 0)) })),
+    mounds = [
+      ...(E.mounds ?? []).map(m => ({ h: m.h, dist: ellipseDistFn(m), flat: Math.min(0.9, Math.max(0, m.flat ?? 0)) })),
+      ...(E.ridges ?? []).map(r => ({ h: r.h, dist: (x: number, z: number) => polylineDist(r.points, x, z) / r.halfWidth, flat: Math.min(0.9, Math.max(0, r.flat ?? 0)) })),
+    ],
     rampAt = (x: number, z: number): number => {
       const dT = Math.hypot(x - t0.x, z - t0.z),
         dG = Math.hypot(x - g.x, z - g.z);

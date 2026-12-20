@@ -5,25 +5,25 @@
   "seed": 4716,
   "tee": { "x": 0, "z": 0 },
   "teeBox": { "x": 0, "z": 1.5, "w": 8, "d": 6 },
-  "pin": { "x": 0, "z": -95 },
-  "green": { "x": 0, "z": -95, "rx": 6.5, "rz": 6.5 },
+  "pin": { "x": 56.8, "z": -56.1 },
+  "green": { "x": 56.8, "z": -56.1, "rx": 6.5, "rz": 6.5, "rot": 1.83 },
   "greenSlope": { "back": 0.002, "side": 0 },
   "fairway": {
     "points": [
-      { "x": 0, "z": -25 },
-      { "x": 0, "z": -45 },
-      { "x": 0, "z": -62 }
+      { "x": 1.8, "z": -24.8 },
+      { "x": 11.4, "z": -42.2 },
+      { "x": 24.7, "z": -52.6 }
     ],
     "halfWidth": 8
   },
   "bunkers": [],
   "water": null,
   "island": { "rough": 7 },
-  "bounds": { "minX": -60, "maxX": 60, "minZ": -140, "maxZ": 14 },
+  "bounds": { "minX": -37, "maxX": 101, "minZ": -115, "maxZ": 14 },
   "elevation": {
     "mounds": [
-      { "x": 0, "z": -95, "rx": 30, "rz": 30, "h": 8.5, "flat": 0.38 },
-      { "x": 0, "z": -95, "rx": 15, "rz": 15, "h": -4.5, "flat": 0.55 }
+      { "x": 56.8, "z": -56.1, "rx": 30, "rz": 30, "h": 8.5, "flat": 0.38, "rot": 1.83 },
+      { "x": 56.8, "z": -56.1, "rx": 15, "rz": 15, "h": -4.5, "flat": 0.55, "rot": 1.83 }
     ]
   },
   "rocks": [],
@@ -34,23 +34,23 @@
     {
       "id": "home",
       "tier": "home",
-      "pin": { "x": 0, "z": -95 },
+      "pin": { "x": 56.8, "z": -56.1 },
       "target": 3,
       "prize": { "kind": "none", "label": "Par" }
     },
     {
       "id": "blue",
       "tier": "blue",
-      "pin": { "x": -20, "z": -82 },
-      "green": { "x": -20, "z": -82, "rx": 4.2, "rz": 4 },
+      "pin": { "x": 43.3, "z": -77.5 },
+      "green": { "x": 43.3, "z": -77.5, "rx": 4.2, "rz": 4, "rot": 1.54 },
       "target": 2,
       "prize": { "kind": "pick", "label": "Extra pick" }
     },
     {
       "id": "gold",
       "tier": "gold",
-      "pin": { "x": 22, "z": -124 },
-      "green": { "x": 22, "z": -124, "rx": 4.2, "rz": 4 },
+      "pin": { "x": 63.6, "z": -26.9 },
+      "green": { "x": 63.6, "z": -26.9, "rx": 4.2, "rz": 4, "rot": 2.46 },
       "target": 3,
       "prize": { "kind": "pick", "label": "Extra pick" }
     }

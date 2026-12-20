@@ -1,25 +1,25 @@
 # Medium Golf run report
 
-20 runs (seeds 1 to 20), each up to 12 holes, the run bot at competent skill, aiming at Home. 509 s.
+20 runs (seeds 1 to 20), each up to 12 holes, the run bot at competent skill, aiming at Home. 610 s.
 
 | | |
 |---|---|
-| Holes survived, mean | 6.25 |
-| Holes survived, median | 8 |
-| Runs still going at 12 holes | 40% |
+| Holes survived, mean | 5.25 |
+| Holes survived, median | 4 |
+| Runs still going at 12 holes | 25% |
 | Wedges broken | 0 |
 | Runs stuck | 0 |
 
 | Hole | Par | Played | Mean strokes | Mean net | Par or better | Targets per hole | Water per hole |
 |---|---|---|---|---|---|---|---|
-| 1 | 3 | 28 | 3.25 | 3.14 | 79% | 0.04 | 0 |
-| 2 | 3 | 22 | 3.14 | 2.73 | 91% | 0 | 0.09 |
-| 3 | 4 | 20 | 3.3 | 2.95 | 100% | 0.05 | 0 |
-| 4 | 3 | 12 | 3.25 | 2.67 | 83% | 0 | 0.17 |
-| 5 | 3 | 12 | 3.25 | 2.83 | 92% | 0 | 0 |
-| 6 | 3 | 12 | 3.08 | 2.83 | 75% | 0 | 0 |
-| 7 | 3 | 11 | 4 | 3.64 | 27% | 0 | 0 |
-| 8 | 2 | 10 | 2.1 | 1.9 | 80% | 0 | 0 |
-| 9 | 4 | 10 | 5.1 | 4.6 | 70% | 0.1 | 0.7 |
+| 1 | 3 | 26 | 3.35 | 3.23 | 73% | 0.04 | 0 |
+| 2 | 3 | 20 | 3.2 | 2.95 | 85% | 0 | 0.15 |
+| 3 | 4 | 17 | 4.18 | 3.94 | 88% | 0 | 0 |
+| 4 | 3 | 11 | 3.18 | 2.64 | 82% | 0 | 0.09 |
+| 5 | 3 | 10 | 3.2 | 3.1 | 80% | 0 | 0.2 |
+| 6 | 3 | 9 | 3.44 | 3.11 | 67% | 0 | 0 |
+| 7 | 3 | 9 | 3.22 | 2.78 | 100% | 0.11 | 0 |
+| 8 | 2 | 9 | 2.22 | 2 | 89% | 0 | 0 |
+| 9 | 4 | 9 | 5.78 | 5.33 | 44% | 0 | 1.11 |
 
-Wedge after each hole (mean over the runs still going): 91, 85, 80, 72, 66, 59, 51, 53, 47, 68, 62, 73
+Wedge after each hole (mean over the runs still going): 92, 85, 76, 70, 63, 57, 49, 46, 36, 59, 64, 68

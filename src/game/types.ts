@@ -57,12 +57,24 @@ export interface Mound extends Ellipse {
   flat?: number;
 }
 
+/** A ridge (h > 0) or a trough (h < 0) that follows a path: the ground within `halfWidth` metres
+ * of the line through `points` raised by h, easing to nothing at that width; `flat` keeps that
+ * share of the width level (a road along the top, a trough's floor). A curved one bends with its
+ * points: a winding spine, a halfpipe round a corner, a ramp spiralling up a hill. */
+export interface Ridge {
+  points: XZ[];
+  halfWidth: number;
+  h: number;
+  flat?: number;
+}
+
 /** A hole's shape in height (docs/course-format.md): the tee's and the green's ground raised (or
- * lowered) by `tee` and `green` metres, eased between them along the hole, and mounds. */
+ * lowered) by `tee` and `green` metres, eased between them along the hole, mounds and ridges. */
 export interface Elevation {
   tee?: number;
   green?: number;
   mounds?: Mound[];
+  ridges?: Ridge[];
 }
 
 /** A boulder placed on a hole: centre and radius in metres. */

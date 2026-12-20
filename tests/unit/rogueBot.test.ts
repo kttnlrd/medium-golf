@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { playRogueRun } from '../sim/rogueBot';
 
 describe('the run bot', () => {
-  it('plays two seeded runs of three holes: no hang, sane scores, wear only down, mostly par or better', () => {
-    const runs = [1, 2].map(seed => playRogueRun(seed, 3)),
+  it('plays four seeded runs of three holes: no hang, sane scores, wear only down, mostly par or better', () => {
+    const runs = [1, 2, 3, 4].map(seed => playRogueRun(seed, 3)),
       holes = runs.flatMap(r => r.holes);
     for (const r of runs) {
       expect(r.stuck, `seed ${r.seed}`).toBe(false);
