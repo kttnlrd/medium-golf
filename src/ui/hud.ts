@@ -39,7 +39,7 @@ const ACC = CONFIG.accuracy;
 export const ARCADE_PITCH = `9 wild holes: walk the course, grab pickups, fight geese and gophers, build your bag`;
 
 /** The title's line for Medium Golf's fun test. */
-export const MEDIUM_PITCH = `3 hilly holes, 3 flags each: sink any flag to end the hole, beat its target for the prize`;
+export const MEDIUM_PITCH = `9 island holes, each with a twist, 3 flags each: sink any flag to end the hole, beat its target for the prize`;
 
 export interface Hud {
   show(on: boolean): void;

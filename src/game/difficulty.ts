@@ -14,7 +14,7 @@ import type { LieOverrides } from './clubs';
 export type Difficulty = 'casual' | 'real' | 'arcade' | 'medium';
 export const DIFFICULTIES: readonly Difficulty[] = ['casual', 'real', 'arcade', 'medium'];
 
-/** Medium Golf's fun test (design/medium-golf-design.md, M0): its own three hilly holes, each
+/** Medium Golf's fun test (design/medium-golf-design.md, M0): its own nine island holes, each
  * with several flags, the wedge (full, punch, flop) and putter, and extra picks for bonus flags. The title
  * card's default for a first visit (difficulty.firstVisit). */
 export const isMedium = (d: Difficulty): boolean => d === 'medium';
